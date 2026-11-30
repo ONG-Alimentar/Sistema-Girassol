@@ -60,6 +60,7 @@ interface PaginatedListProps<T> {
   getItemKey: (item: T) => string | number
   onItemClick?: (item: T) => void
   renderCard?: (item: T) => ReactNode
+  onDataLoaded?: (data: PaginatedListResponse<T>) => void
 
   loadingState?: ReactNode
   emptyState?: ReactNode
@@ -76,6 +77,7 @@ export function PaginatedList<T>({
   getItemKey,
   onItemClick,
   renderCard,
+  onDataLoaded,
   loadingState,
   emptyState,
   errorState,
@@ -155,6 +157,7 @@ export function PaginatedList<T>({
         }
 
         setData(result)
+        onDataLoaded?.(result)
       } catch (cause) {
         if (controller.signal.aborted) return
 
@@ -181,6 +184,7 @@ export function PaginatedList<T>({
     sortDirection,
     appliedFilters,
     refresh,
+    onDataLoaded,
   ])
 
   function updateFilter(filter: ListFilter, value: string) {
