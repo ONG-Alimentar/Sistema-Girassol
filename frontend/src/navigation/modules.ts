@@ -16,6 +16,7 @@ import { FamiliasPage } from '../pages/familias/FamiliasPage'
 import { UsuariosPage } from '../pages/admin/UsuariosPage'
 import { CargosPage } from '../pages/admin/CargosPage'
 import { PermissoesPage } from '../pages/admin/PermissoesPage'
+import { VoluntariosPage } from '../pages/voluntarios/VoluntariosPage'
 
 export interface ModuleDef {
   path: string
@@ -33,7 +34,7 @@ export const MODULES: ModuleDef[] = [
   { path: 'juridico', label: 'Jurídico', permission: 'JURIDICO:READ', icon: Gavel },
   { path: 'psicologico', label: 'Psicológico', permission: 'PSICOLOGICO:READ', icon: Psychology },
   { path: 'documentacao', label: 'Documentação', permission: 'DOCUMENTACAO:READ', icon: Description },
-  { path: 'voluntarios', label: 'Equipe de voluntários', permission: 'VOL_EXTERNO:READ', icon: VolunteerActivism },
+  { path: 'voluntarios', label: 'Voluntários externos', permission: 'VOL_EXTERNO:READ', icon: VolunteerActivism, component: VoluntariosPage },
   { path: 'admin/usuarios', label: 'Usuários', permission: 'USUARIO:READ', icon: ManageAccounts, component: UsuariosPage },
   { path: 'admin/cargos', label: 'Cargos', permission: 'CARGO:READ', icon: Badge, component: CargosPage },
   { path: 'admin/permissoes', label: 'Permissões', permission: 'PERMISSAO:READ', icon: Key, component: PermissoesPage },

@@ -17,6 +17,8 @@ import { PermissaoDetailPage } from './pages/admin/PermissaoDetailPage'
 import { FamiliaDetailPage } from './pages/familias/FamiliaDetailPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { FamiliaFormPage } from './pages/FamiliaFormPage';
+import { VoluntarioExternoDetailPage } from './pages/voluntarios/VoluntarioExternoDetailPage'
+import { VoluntarioExternoFormPage } from './pages/voluntarios/VoluntarioExternoFormPage'
 
 const ExampleListPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleListPage').then((module) => ({ default: module.ExampleListPage }))) : () => null
 const ExampleDetailPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleDetailPage').then((module) => ({ default: module.ExampleDetailPage }))) : () => null
@@ -63,6 +65,30 @@ export function AppRoutes() {
             element={
               <PermissionGuard permission="FAMILIA:READ" redirect>
                 <FamiliaDetailPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="voluntarios/novo"
+            element={
+              <PermissionGuard permission="VOL_EXTERNO:CREATE" redirect>
+                <VoluntarioExternoFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="voluntarios/:id/editar"
+            element={
+              <PermissionGuard permission="VOL_EXTERNO:UPDATE" redirect>
+                <VoluntarioExternoFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="voluntarios/:id"
+            element={
+              <PermissionGuard permission="VOL_EXTERNO:READ" redirect>
+                <VoluntarioExternoDetailPage />
               </PermissionGuard>
             }
           />
