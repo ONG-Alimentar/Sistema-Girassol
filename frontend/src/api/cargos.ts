@@ -2,10 +2,16 @@ import { apiFetch } from './client'
 import type { PaginatedList } from './pagination'
 import type { PermissaoListItem } from './permissoes'
 
+export interface CargoUsuarioResumo {
+  id: number
+  nome: string
+}
+
 export interface CargoListItem {
   id: number
   nome: string
   permissoes: PermissaoListItem[]
+  usuarios: CargoUsuarioResumo[]
   totalUsuarios: number
 }
 
@@ -13,6 +19,7 @@ export interface CargoListItem {
 export interface CargoRequest {
   nome: string
   permissaoIds: number[]
+  usuarioIds: number[]
 }
 
 export function getCargo(id: string | number): Promise<CargoListItem> {

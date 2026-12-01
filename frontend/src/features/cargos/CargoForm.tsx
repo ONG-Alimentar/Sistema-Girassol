@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material'
+import { Alert, Stack } from '@mui/material'
 
 import { TextInput } from '../../components/fields'
 import { UnifiedForm } from '../../components/forms/UnifiedForm'
@@ -11,6 +11,7 @@ import type { CargoFormValues } from './types'
 import { emptyCargoForm, toCargoRequest } from './types'
 import { validateCargo } from './cargoValidation'
 import { PermissoesCheckboxField } from './PermissoesCheckboxField'
+import { UsuariosCheckboxField } from './UsuariosCheckboxField'
 
 interface CargoFormProps {
   mode: FormMode
@@ -62,6 +63,19 @@ export function CargoForm({
             error={errors.permissaoIds}
             disabled={disabled}
           />
+
+          {mode === 'edit' ? (
+            <UsuariosCheckboxField
+              value={values.usuarioIds}
+              onChange={(usuarioIds) => setValues((prev) => ({ ...prev, usuarioIds }))}
+              error={errors.usuarioIds}
+              disabled={disabled}
+            />
+          ) : (
+            <Alert severity="info">
+              Salve o cargo para então vincular usuários a ele.
+            </Alert>
+          )}
         </Stack>
       )}
     />
