@@ -12,9 +12,15 @@ import { ForbiddenPage } from './pages/ForbiddenPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { ModulePlaceholder } from './pages/ModulePlaceholder.tsx'
 import { UsuarioDetailPage } from './pages/admin/UsuarioDetailPage'
+import { UsuarioFormPage } from './pages/admin/UsuarioFormPage'
 import { CargoDetailPage } from './pages/admin/CargoDetailPage'
+import { CargoFormPage } from './pages/admin/CargoFormPage'
 import { PermissaoDetailPage } from './pages/admin/PermissaoDetailPage'
 import { FamiliaDetailPage } from './pages/familias/FamiliaDetailPage.tsx'
+import { CestaDetailPage } from './pages/cestas/CestaDetailPage'
+import { CestaFormPage } from './pages/cestas/CestaFormPage'
+import { RoupaDetailPage } from './pages/roupas/RoupaDetailPage'
+import { RoupaFormPage } from './pages/roupas/RoupaFormPage'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { FamiliaFormPage } from './pages/FamiliaFormPage';
 import { VoluntarioExternoDetailPage } from './pages/voluntarios/VoluntarioExternoDetailPage'
@@ -89,6 +95,85 @@ export function AppRoutes() {
             element={
               <PermissionGuard permission="VOL_EXTERNO:READ" redirect>
                 <VoluntarioExternoDetailPage />
+              </PermissionGuard>
+            }
+          />
+          {/* Administração RBAC (#3): criação e edição de Usuário e Cargo.
+              A listagem e o detalhe vêm do registro de MÓDULOS / ADMIN_DETAIL_ROUTES abaixo. */}
+          <Route
+            path="admin/usuarios/novo"
+            element={
+              <PermissionGuard permission="USUARIO:CREATE" redirect>
+                <UsuarioFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="admin/usuarios/:id/editar"
+            element={
+              <PermissionGuard permission="USUARIO:UPDATE" redirect>
+                <UsuarioFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="admin/cargos/novo"
+            element={
+              <PermissionGuard permission="CARGO:CREATE" redirect>
+                <CargoFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="admin/cargos/:id/editar"
+            element={
+              <PermissionGuard permission="CARGO:UPDATE" redirect>
+                <CargoFormPage />
+              </PermissionGuard>
+            }
+          />
+          {/* Doações de cesta (#6): criação, edição e detalhe. A listagem
+              /cestas vem do registro de MÓDULOS abaixo (component). */}
+          <Route
+            path="cestas/novo"
+            element={
+              <PermissionGuard permission="CESTA:CREATE" redirect>
+                <CestaFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="cestas/:id/editar"
+            element={
+              <PermissionGuard permission="CESTA:UPDATE" redirect>
+                <CestaFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="cestas/:id"
+            element={
+              <PermissionGuard permission="CESTA:READ" redirect>
+                <CestaDetailPage />
+              </PermissionGuard>
+            }
+          />
+          {/* Doações de roupa (#7): criação e detalhe. Sem edição — não há
+              ROUPA:UPDATE no RBAC atual. A listagem /roupas vem do registro
+              de MÓDULOS abaixo (component). */}
+          <Route
+            path="roupas/novo"
+            element={
+              <PermissionGuard permission="ROUPA:CREATE" redirect>
+                <RoupaFormPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="roupas/:id"
+            element={
+              <PermissionGuard permission="ROUPA:READ" redirect>
+                <RoupaDetailPage />
               </PermissionGuard>
             }
           />
