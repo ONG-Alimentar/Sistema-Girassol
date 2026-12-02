@@ -5,15 +5,15 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import PersonOutlineIcon from '@mui/icons-material/PersonOutlineOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ApiError, apiFetch } from '../../api/client'
+import { ApiError } from '../../api/client'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { DetailView, type DetailField } from '../../components/common/DetailView'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
 import { MODULES } from '../../navigation/modules'
-import { getServicos } from '../../features/familias/servicoApi'
-import type { EnderecoRequest, FamiliaResponse, ServicoResponse } from '../../features/familias/types'
+import { getServicos, type ServicoResponse } from '../../api/servicos'
+import { deleteFamilia, type EnderecoRequest, type FamiliaResponse, } from '../../api/familias'
 
 type Familia = FamiliaResponse
 
@@ -123,7 +123,7 @@ export function FamiliaDetailPage() {
     if (!ok) return
 
     try {
-      await apiFetch(`/api/familias/${familia.id}`, { method: 'DELETE' })
+      await deleteFamilia(familia.id);
       showToast('Família excluída.', 'success')
       navigate('/familias')
     } catch (cause) {

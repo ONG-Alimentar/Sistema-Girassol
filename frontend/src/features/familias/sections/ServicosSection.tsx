@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, CircularProgress, Stack } from '@mui/material';
 
 import { CheckboxGroup } from '../../../components/fields';
-import { getServicos } from '../servicoApi';
-
-import type { ServicoResponse } from '../types';
+import { getServicos, type ServicoResponse } from '../../../api/servicos';
 
 interface Props {
   value: string[];
