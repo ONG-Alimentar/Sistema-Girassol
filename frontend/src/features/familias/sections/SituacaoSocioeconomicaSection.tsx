@@ -7,9 +7,12 @@ import {
 
 import type {
   SituacaoSocioeconomicaFormValues,
+} from '../types';
+
+import type {
   TipoMoradia,
   Renda,
-} from '../types';
+} from '../../../api/familias'
 
 import {
   tipoMoradiaOptions,
