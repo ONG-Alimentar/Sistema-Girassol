@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import type { PaginatedList } from './pagination'
 
 export interface UsuarioCargoResumo {
   id: number
@@ -36,4 +37,10 @@ export function updateUsuario(id: string | number, req: UsuarioAdminRequest): Pr
 
 export function deleteUsuario(id: string | number): Promise<unknown> {
   return apiFetch(`/api/usuarios/${id}`, { method: 'DELETE' })
+}
+
+/** Lista completa de usuários (catálogo pequeno), usada para popular checkboxes. */
+export async function getAllUsuarios(): Promise<UsuarioListItem[]> {
+  const page = await apiFetch<PaginatedList<UsuarioListItem>>('/api/usuarios?size=200&sort=nome,asc')
+  return page.content
 }

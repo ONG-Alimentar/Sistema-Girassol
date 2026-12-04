@@ -21,10 +21,13 @@ public class CargoController extends CrudController<Cargo, Long, CargoRequest, C
 
 	private final CargoService service;
 	private final PermissaoRepository permissaoRepository;
+	private final UsuarioRepository usuarioRepository;
 
-	public CargoController(CargoService service, PermissaoRepository permissaoRepository) {
+	public CargoController(CargoService service, PermissaoRepository permissaoRepository,
+			UsuarioRepository usuarioRepository) {
 		this.service = service;
 		this.permissaoRepository = permissaoRepository;
+		this.usuarioRepository = usuarioRepository;
 	}
 
 	@Override
@@ -44,6 +47,11 @@ public class CargoController extends CrudController<Cargo, Long, CargoRequest, C
 		cargo.setNome(req.nome());
 		cargo.getPermissoes().clear();
 		cargo.getPermissoes().addAll(resolverPermissoes(req.permissaoIds()));
+		// O vínculo com usuários só é sincronizável quando o cargo já existe: a tabela
+		// usuario_cargo (lado dono é Usuario.cargos) exige um cargo_id já persistido.
+		if (cargo.getId() != null) {
+			sincronizarUsuarios(req.usuarioIds(), cargo);
+		}
 	}
 
 	@Override
@@ -71,5 +79,25 @@ public class CargoController extends CrudController<Cargo, Long, CargoRequest, C
 					HttpStatus.BAD_REQUEST, "Permissão inexistente: " + id)));
 		}
 		return permissoes;
+	}
+
+	private void sincronizarUsuarios(Set<Long> ids, Cargo cargo) {
+		Set<Long> desejados = ids == null ? Set.of() : ids;
+		for (Usuario atual : new LinkedHashSet<>(cargo.getUsuarios())) {
+			if (!desejados.contains(atual.getId())) {
+				atual.removerCargo(cargo);
+			}
+		}
+		Set<Long> atuaisIds = new LinkedHashSet<>();
+		for (Usuario atual : cargo.getUsuarios()) {
+			atuaisIds.add(atual.getId());
+		}
+		for (Long id : desejados) {
+			if (!atuaisIds.contains(id)) {
+				Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.BAD_REQUEST, "Usuário inexistente: " + id));
+				usuario.adicionarCargo(cargo);
+			}
+		}
 	}
 }

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -23,7 +24,7 @@ import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-@WithMockUser(authorities = { "CARGO:READ", "CARGO:CREATE", "CARGO:UPDATE", "CARGO:DELETE" })
+@WithMockUser(authorities = { "CARGO:READ", "CARGO:CREATE", "CARGO:UPDATE", "CARGO:DELETE", "USUARIO:READ" })
 class CargoCrudIntegrationTest {
 
 	@Autowired
@@ -32,6 +33,10 @@ class CargoCrudIntegrationTest {
 	private CargoRepository cargoRepository;
 	@Autowired
 	private PermissaoRepository permissaoRepository;
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
 	private MockMvc mvc;
 	private Long permissaoA;
@@ -39,11 +44,21 @@ class CargoCrudIntegrationTest {
 
 	@BeforeEach
 	void setup() {
+		// Ordem: usuario (dono de usuario_cargo) → cargo (dono de cargo_permissao) → permissao.
+		usuarioRepository.deleteAll();
 		cargoRepository.deleteAll();
 		permissaoRepository.deleteAll();
 		permissaoA = permissaoRepository.save(new Permissao("RELATORIO:READ")).getId();
 		permissaoB = permissaoRepository.save(new Permissao("AUDITORIA:READ")).getId();
 		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+	}
+
+	private Long criarUsuario(String nome, String email, Cargo... cargos) {
+		Usuario usuario = new Usuario(nome, email, passwordEncoder.encode("segredo123"));
+		for (Cargo cargo : cargos) {
+			usuario.getCargos().add(cargo);
+		}
+		return usuarioRepository.save(usuario).getId();
 	}
 
 	@Test
@@ -100,5 +115,69 @@ class CargoCrudIntegrationTest {
 		mvc.perform(post("/api/cargos").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\":\"GERENTE\"}"))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void criarCargoIgnoraUsuarioIdsPoisCargoAindaNaoExiste() throws Exception {
+		Long usuarioId = criarUsuario("Ana", "ana@ong.org");
+
+		mvc.perform(post("/api/cargos").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"GERENTE\",\"usuarioIds\":[" + usuarioId + "]}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.totalUsuarios").value(0))
+				.andExpect(jsonPath("$.usuarios.length()").value(0));
+
+		mvc.perform(get("/api/usuarios/" + usuarioId))
+				.andExpect(jsonPath("$.cargos.length()").value(0));
+	}
+
+	@Test
+	void vinculaEDesvinculaUsuariosAoEditarOCargo() throws Exception {
+		Long cargoId = cargoRepository.save(new Cargo("GERENTE")).getId();
+		Long usuarioId = criarUsuario("Ana", "ana@ong.org");
+
+		mvc.perform(put("/api/cargos/" + cargoId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"GERENTE\",\"usuarioIds\":[" + usuarioId + "]}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalUsuarios").value(1))
+				.andExpect(jsonPath("$.usuarios[0].nome").value("Ana"));
+
+		mvc.perform(get("/api/usuarios/" + usuarioId))
+				.andExpect(jsonPath("$.cargos[?(@.id==" + cargoId + ")]").exists());
+
+		mvc.perform(put("/api/cargos/" + cargoId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"GERENTE\",\"usuarioIds\":[]}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalUsuarios").value(0));
+
+		mvc.perform(get("/api/usuarios/" + usuarioId))
+				.andExpect(jsonPath("$.cargos.length()").value(0));
+	}
+
+	@Test
+	void usuarioInexistenteAoVincularRetorna400() throws Exception {
+		Long cargoId = cargoRepository.save(new Cargo("GERENTE")).getId();
+
+		mvc.perform(put("/api/cargos/" + cargoId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"GERENTE\",\"usuarioIds\":[999999]}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void naoPermiteDesvincularOUltimoAdministradorAoEditarOCargo() throws Exception {
+		Permissao admin = permissaoRepository.save(new Permissao("USUARIO:UPDATE"));
+		Cargo cargoAdmin = new Cargo("ADMINISTRADOR");
+		cargoAdmin.adicionarPermissao(admin);
+		cargoAdmin = cargoRepository.save(cargoAdmin);
+		Long cargoId = cargoAdmin.getId();
+
+		criarUsuario("Admin", "admin@ong.org", cargoAdmin);
+
+		mvc.perform(put("/api/cargos/" + cargoId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"ADMINISTRADOR\",\"permissaoIds\":[" + admin.getId() + "],\"usuarioIds\":[]}"))
+				.andExpect(status().isConflict());
+
+		mvc.perform(get("/api/cargos/" + cargoId))
+				.andExpect(jsonPath("$.totalUsuarios").value(1));
 	}
 }
