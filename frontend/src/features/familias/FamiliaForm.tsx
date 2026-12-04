@@ -8,32 +8,14 @@ import { MedicamentosSection } from './sections/MedicamentosSection';
 import { SubstanciasSection } from './sections/SubstanciasSection';
 import { SituacaoSocioeconomicaSection } from './sections/SituacaoSocioeconomicaSection';
 import { ServicosSection } from './sections/ServicosSection';
-
-import {
-  TextInput,
-  TextArea,
-  SelectInput,
-  DateInput,
-} from '../../components/fields';
-
-import {
-  UnifiedForm,
-} from '../../components/forms/UnifiedForm';
-
+import { TextInput, TextArea, SelectInput, DateInput, } from '../../components/fields';
+import { UnifiedForm, } from '../../components/forms/UnifiedForm';
 import type { FormMode } from '../../components/forms/UnifiedForm';
-import type { FamiliaFormValues, FamiliaResponse } from './types';
-
-import {
-  emptyFamiliaForm,
-  toFamiliaRequest,
-} from './types';
-
+import type { FamiliaResponse } from '../../api/familias';
+import { emptyFamiliaForm, toFamiliaRequest } from './familiaMappers';
 import { validateFamilia } from './familiaValidation';
-
-import {
-  createFamilia,
-  updateFamilia,
-} from './familiaApi';
+import { createFamilia, updateFamilia, } from '../../api/familias';
+import type { FamiliaFormValues } from './types';
 
 interface FamiliaFormProps {
   mode: FormMode;
