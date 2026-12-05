@@ -34,11 +34,12 @@ class AtendimentoPersistenceTests {
 		Usuario usuario = new Usuario("Profissional", "profissional@example.org", "hash");
 		entityManager.persist(usuario);
 
-		AtendimentoJuridico juridico = new AtendimentoJuridico();
-		juridico.setResponsavelFamilia(familia);
-		juridico.setProfissional(usuario);
-		juridico.setNumeroDependente(dependente);
-		juridico.setDataHora(LocalDateTime.of(2026, 1, 1, 10, 30));
+		AtendimentoJuridico juridico = new AtendimentoJuridico(
+				familia,
+				usuario,
+				LocalDateTime.of(2026, 1, 1, 10, 30)
+		);
+		juridico.setDependenteAtendido(dependente);
 		juridico.setDataHoraRetorno(LocalDateTime.of(2026, 2, 1, 10, 30));
 		juridico.setModalidade(Modalidade.PRESENCIAL);
 		juridico.setDescricaoDoCaso("Relato do caso");
@@ -62,10 +63,11 @@ class AtendimentoPersistenceTests {
 		));
 		entityManager.persist(juridico);
 
-		AtendimentoPsicologico psicologico = new AtendimentoPsicologico();
-		psicologico.setResponsavelFamilia(familia);
-		psicologico.setProfissional(usuario);
-		psicologico.setDataHora(LocalDateTime.of(2026, 1, 2, 10, 30));
+		AtendimentoPsicologico psicologico = new AtendimentoPsicologico(
+				familia,
+				usuario,
+				LocalDateTime.of(2026, 1, 2, 10, 30)
+		);
 		psicologico.setCondicoesInvestigadas("Condições");
 		psicologico.setDiagnosticosPrevios("Diagnósticos");
 		psicologico.setHistoricoSubstancias("Substâncias");
@@ -79,7 +81,7 @@ class AtendimentoPersistenceTests {
 		AtendimentoJuridico salvo = (AtendimentoJuridico) entityManager.find(Atendimento.class, juridicoId);
 		assertEquals("Família de teste", salvo.getResponsavelFamilia().getNome());
 		assertEquals("Profissional", salvo.getProfissional().getNome());
-		assertEquals("Dependente", salvo.getNumeroDependente().getNome());
+		assertEquals("Dependente", salvo.getDependenteAtendido().getNome());
 		assertEquals(LocalDateTime.of(2026, 1 , 1, 10, 30), salvo.getDataHora());
 		assertEquals("Relato do caso", salvo.getDescricaoDoCaso());
 		assertEquals("Imóvel", salvo.getBens());
@@ -110,7 +112,7 @@ class AtendimentoPersistenceTests {
 		assertEquals(salvo, comprovanteResidencia.getAtendimentoJuridico());
 
 		AtendimentoPsicologico salvoPsicologico = (AtendimentoPsicologico) entityManager.find(Atendimento.class, psicologicoId);
-		assertNull(salvoPsicologico.getNumeroDependente());
+		assertNull(salvoPsicologico.getDependenteAtendido());
 		assertNull(salvoPsicologico.getDataHoraRetorno());
 		assertEquals("Condições", salvoPsicologico.getCondicoesInvestigadas());
 		assertEquals("Diagnósticos", salvoPsicologico.getDiagnosticosPrevios());

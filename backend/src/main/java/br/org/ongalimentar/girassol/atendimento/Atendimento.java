@@ -18,6 +18,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Table(name = "atendimentos")
@@ -48,6 +49,15 @@ public abstract class Atendimento {
 
 	@Column(columnDefinition = "text")
 	private String descricaoDoCaso;
+
+	protected Atendimento() {
+	}
+
+	protected Atendimento(Familia responsavelFamilia, Usuario profissional, LocalDateTime dataHora) {
+		this.responsavelFamilia = Objects.requireNonNull(responsavelFamilia, "responsavelFamilia é obrigatório");
+		this.profissional = Objects.requireNonNull(profissional, "profissional é obrigatório");
+		this.dataHora = Objects.requireNonNull(dataHora, "dataHora é obrigatória");
+	}
 
 	public Long getId() { return id; }
 	public Familia getResponsavelFamilia() { return responsavelFamilia; }

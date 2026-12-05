@@ -1,5 +1,7 @@
 package br.org.ongalimentar.girassol.atendimento;
 
+import br.org.ongalimentar.girassol.familia.Familia;
+import br.org.ongalimentar.girassol.rbac.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -10,13 +12,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "atendimentos_juridicos")
 public class AtendimentoJuridico extends Atendimento {
-
-	protected AtendimentoJuridico() {
-	}
 
 	@Column(columnDefinition = "text")
 	private String bens;
@@ -29,6 +29,18 @@ public class AtendimentoJuridico extends Atendimento {
 
 	@OneToMany(mappedBy = "atendimentoJuridico", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<DocumentoApresentado> documentos = new ArrayList<>();
+
+	protected AtendimentoJuridico() {
+		// Required by JPA
+	}
+
+	public AtendimentoJuridico(
+			Familia responsavelFamilia,
+			Usuario profissional,
+			LocalDateTime dataHora
+			) {
+		super(responsavelFamilia, profissional, dataHora);
+	}
 
 	public String getBens() { return bens; }
 	public void setBens(String bens) { this.bens = bens; }

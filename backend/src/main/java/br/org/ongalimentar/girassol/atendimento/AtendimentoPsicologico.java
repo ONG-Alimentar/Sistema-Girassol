@@ -1,15 +1,16 @@
 package br.org.ongalimentar.girassol.atendimento;
 
+import br.org.ongalimentar.girassol.familia.Familia;
+import br.org.ongalimentar.girassol.rbac.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "atendimentos_psicologicos")
 public class AtendimentoPsicologico extends Atendimento {
-
-	protected AtendimentoPsicologico() {
-	}
 
 	@Column(columnDefinition = "text")
 	private String condicoesInvestigadas;
@@ -19,6 +20,16 @@ public class AtendimentoPsicologico extends Atendimento {
 	private String historicoSubstancias;
 	@Column(columnDefinition = "text")
 	private String internacao;
+
+	protected AtendimentoPsicologico() {
+	}
+
+	public AtendimentoPsicologico(
+			Familia responsavelFamilia,
+			Usuario profissional,
+			LocalDateTime dataHora) {
+		super(responsavelFamilia, profissional, dataHora);
+	}
 
 	public String getCondicoesInvestigadas() { return condicoesInvestigadas; }
 	public void setCondicoesInvestigadas(String condicoesInvestigadas) { this.condicoesInvestigadas = condicoesInvestigadas; }
