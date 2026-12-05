@@ -35,6 +35,17 @@ const page = (content: unknown[]) => ({
     sort: 'UNSORTED',
 })
 
+function mesAtualISO(dia: string): string {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${dia}`
+}
+
+async function selecionarDiaNoCalendario(label: RegExp, dia: string) {
+    const group = screen.getByRole('group', { name: label })
+    fireEvent.click(within(group).getByRole('button', { name: /escolha uma data/i }))
+    fireEvent.click(await screen.findByRole('gridcell', { name: dia }))
+}
+
 afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
@@ -129,18 +140,20 @@ describe('PsicologicoFormPage — criação', () => {
         expect(await screen.findByRole('heading', { name: 'Novo atendimento psicológico' })).toBeInTheDocument()
         await waitFor(() => expect(screen.getByText('Família Pereira')).toBeInTheDocument())
 
-        fireEvent.mouseDown(screen.getByLabelText(/profissional responsável/i))
+        const comboboxes = screen.getAllByRole('combobox')
+        fireEvent.mouseDown(comboboxes[1])
         fireEvent.click(await screen.findByRole('option', { name: 'Dr. Carlos' }))
 
-        fireEvent.change(screen.getByLabelText(/data do atendimento/i), { target: { value: '2026-04-12' } })
+        await selecionarDiaNoCalendario(/data do atendimento/i, '12')
 
         fireEvent.click(screen.getByRole('button', { name: 'Salvar atendimento' }))
 
-        await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/psicologico/99'))
+        await waitFor(() => expect(posted).toBeDefined())
         expect(posted).toMatchObject({
             familiaId: 7,
             profissionalId: 4,
-            dataHora: '2026-04-12T09:00:00',
+            dataHora: `${mesAtualISO('12')}T09:00:00`,
         })
+        await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/psicologico/99'))
     })
 })
