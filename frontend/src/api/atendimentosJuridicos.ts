@@ -1,6 +1,6 @@
 import { apiFetch } from './client'
 
-export type Modalidade = 'PRESENCIAL' | 'REMOTO' | 'DOMICILIAR'
+export type Modalidade = 'PRESENCIAL' | 'ONLINE'
 
 export interface DocumentoApresentado {
     id: number

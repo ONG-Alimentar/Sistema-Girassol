@@ -33,8 +33,7 @@ interface UsuarioOption {
 
 const MODALIDADE_OPTIONS: SelectOption[] = [
     { value: 'PRESENCIAL', label: 'Presencial' },
-    { value: 'REMOTO', label: 'Remoto' },
-    { value: 'DOMICILIAR', label: 'Domiciliar' },
+    { value: 'ONLINE', label: 'Online' },
 ]
 
 function toIsoDateTime(date: string, time: string): string {
