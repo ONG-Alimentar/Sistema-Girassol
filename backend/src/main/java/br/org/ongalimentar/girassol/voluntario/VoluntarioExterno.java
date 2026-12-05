@@ -1,11 +1,14 @@
 package br.org.ongalimentar.girassol.voluntario;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "voluntarios_externos")
@@ -30,6 +33,9 @@ public class VoluntarioExterno {
 
 	@Column(columnDefinition = "text")
 	private String areaAtuacao;
+
+	@UpdateTimestamp
+	private LocalDateTime atualizadoEm;
 
 	public VoluntarioExterno() {
 	}
@@ -84,5 +90,9 @@ public class VoluntarioExterno {
 
 	public void setAreaAtuacao(String areaAtuacao) {
 		this.areaAtuacao = areaAtuacao;
+	}
+
+	public LocalDateTime getAtualizadoEm() {
+		return atualizadoEm;
 	}
 }

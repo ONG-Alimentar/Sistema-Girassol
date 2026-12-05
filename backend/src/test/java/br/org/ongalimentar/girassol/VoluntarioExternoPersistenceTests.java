@@ -47,5 +47,6 @@ class VoluntarioExternoPersistenceTests {
 		assertEquals(true, persistido.isAtivo());
 		assertEquals("Preparo e distribuição de refeições", persistido.getAtividadesDesenvolvidas());
 		assertEquals("Cozinha", persistido.getAreaAtuacao());
+		assertNotNull(persistido.getAtualizadoEm());
 	}
 }
