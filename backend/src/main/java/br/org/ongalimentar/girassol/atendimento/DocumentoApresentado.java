@@ -34,9 +34,9 @@ public class DocumentoApresentado {
 	private Long tamanhoBytes; //Tamanho do arquivo em BYTES
 
 	@Column(nullable = false)
-	private LocalDateTime dataUpload = LocalDateTime.now();
+	private LocalDateTime dataUpload;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "atendimento_id", nullable = false)
 	private AtendimentoJuridico atendimentoJuridico;
 

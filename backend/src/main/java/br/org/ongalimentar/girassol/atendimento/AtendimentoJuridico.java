@@ -15,6 +15,9 @@ import java.util.List;
 @Table(name = "atendimentos_juridicos")
 public class AtendimentoJuridico extends Atendimento {
 
+	protected AtendimentoJuridico() {
+	}
+
 	@Column(columnDefinition = "text")
 	private String bens;
 	@Column(columnDefinition = "text")

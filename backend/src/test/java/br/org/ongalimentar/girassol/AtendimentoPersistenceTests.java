@@ -46,10 +46,6 @@ class AtendimentoPersistenceTests {
 		juridico.setPartesEnvolvidas("Parte envolvida");
 		juridico.setOrientacaoJuridica("Orientação");
 		juridico.setEncaminhamento("Encaminhamento");
-		juridico.setBens("Imóvel");
-		juridico.setPartesEnvolvidas("Parte envolvida");
-		juridico.setOrientacaoJuridica("Orientação");
-		juridico.setEncaminhamento("Encaminhamento");
 		juridico.addDocumento(new DocumentoApresentado(
 			"RG",
 			"rg_dependente.pdf",

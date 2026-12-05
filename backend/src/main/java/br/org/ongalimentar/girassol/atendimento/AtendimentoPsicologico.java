@@ -8,6 +8,9 @@ import jakarta.persistence.Table;
 @Table(name = "atendimentos_psicologicos")
 public class AtendimentoPsicologico extends Atendimento {
 
+	protected AtendimentoPsicologico() {
+	}
+
 	@Column(columnDefinition = "text")
 	private String condicoesInvestigadas;
 	@Column(columnDefinition = "text")

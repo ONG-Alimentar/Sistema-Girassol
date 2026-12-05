@@ -38,7 +38,7 @@ public abstract class Atendimento {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "dependente_atendido_id")
-	private Dependente numeroDependente;
+	private Dependente dependenteAtendido;
 
 	@Column(nullable = false)
 	private LocalDateTime dataHora;
@@ -54,8 +54,8 @@ public abstract class Atendimento {
 	public void setResponsavelFamilia(Familia responsavelFamilia) { this.responsavelFamilia = responsavelFamilia; }
 	public Usuario getProfissional() { return profissional; }
 	public void setProfissional(Usuario profissional) { this.profissional = profissional; }
-	public Dependente getNumeroDependente() { return numeroDependente; }
-	public void setNumeroDependente(Dependente numeroDependente) { this.numeroDependente = numeroDependente; }
+	public Dependente getDependenteAtendido() { return dependenteAtendido; }
+	public void setDependenteAtendido(Dependente dependenteAtendido) { this.dependenteAtendido = dependenteAtendido; }
 	public LocalDateTime getDataHora() { return dataHora; }
 	public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
 	public LocalDateTime getDataHoraRetorno() { return dataHoraRetorno; }
