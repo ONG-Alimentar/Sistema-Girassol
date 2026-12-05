@@ -1,4 +1,7 @@
 package br.org.ongalimentar.girassol.atendimento;
 
-public interface AtendimentoJuridicoRepository {
+import br.org.ongalimentar.girassol.common.crud.BaseRepository;
+
+public interface AtendimentoJuridicoRepository extends BaseRepository<AtendimentoJuridico, Long> {
 }
+
