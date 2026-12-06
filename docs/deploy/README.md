@@ -94,8 +94,9 @@ Plano free (300 emails/dia, permanente). Usado só pelo profile `prod`
    - `SPRING_MAIL_PASSWORD` → chave SMTP gerada
    - `APP_EMAIL_REMETENTE` → o email verificado no passo 2
    - (`SPRING_MAIL_HOST`/`SPRING_MAIL_PORT` já têm default para
-     `smtp-relay.brevo.com:587` em `application-prod.properties` — só
-     sobrescrever se trocar de provedor.)
+     `smtp-relay.brevo.com:2525` em `application-prod.properties` — a porta
+     2525 é usada porque o Render free bloqueia saída SMTP em 25/465/587
+     desde 26/09/2025; só sobrescrever se trocar de provedor.)
 
 ### 4. Render (backend)
 1. New → **Blueprint**, apontando para este repo (ele lê o `render.yaml`).
