@@ -10,8 +10,7 @@ import { PaginatedList, type ListColumn, type ListFilter } from '../../component
 
 const MODALIDADE_LABELS: Record<Modalidade, string> = {
     PRESENCIAL: 'Presencial',
-    REMOTO: 'Remoto',
-    DOMICILIAR: 'Domiciliar',
+    ONLINE: 'Online',
 }
 
 function formatDateTime(value: string | null): string {

@@ -32,8 +32,7 @@ import { useToast } from '../../hooks/useToast'
 
 const MODALIDADE_LABELS: Record<Modalidade, string> = {
     PRESENCIAL: 'Presencial',
-    REMOTO: 'Remoto',
-    DOMICILIAR: 'Domiciliar',
+    ONLINE: 'Online',
 }
 
 function formatDateTime(value: unknown): string {

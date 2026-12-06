@@ -26,8 +26,13 @@ import { JuridicoDetailPage } from './pages/juridico/JuridicoDetailPage'
 import { JuridicoFormPage } from './pages/juridico/JuridicoFormPage'
 import { PsicologicoDetailPage } from './pages/psicologico/PsicologicoDetailPage'
 import { PsicologicoFormPage } from './pages/psicologico/PsicologicoFormPage'
+import { VisitasPage } from './pages/visitas/VisitasPage'
+import { VisitaDetailPage } from './pages/visitas/VisitaDetailPage'
+import { VisitaFormPage } from './pages/visitas/VisitaFormPage'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { FamiliaFormPage } from './pages/FamiliaFormPage'
+import { VoluntarioExternoDetailPage } from './pages/voluntarios/VoluntarioExternoDetailPage'
+import { VoluntarioExternoFormPage } from './pages/voluntarios/VoluntarioExternoFormPage'
 
 const ExampleListPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleListPage').then((module) => ({ default: module.ExampleListPage }))) : () => null
 const ExampleDetailPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleDetailPage').then((module) => ({ default: module.ExampleDetailPage }))) : () => null
@@ -78,8 +83,32 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
+                    <Route
+                        path="voluntarios/novo"
+                        element={
+                            <PermissionGuard permission="VOL_EXTERNO:CREATE" redirect>
+                                <VoluntarioExternoFormPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route
+                        path="voluntarios/:id/editar"
+                        element={
+                            <PermissionGuard permission="VOL_EXTERNO:UPDATE" redirect>
+                                <VoluntarioExternoFormPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route
+                        path="voluntarios/:id"
+                        element={
+                            <PermissionGuard permission="VOL_EXTERNO:READ" redirect>
+                                <VoluntarioExternoDetailPage />
+                            </PermissionGuard>
+                        }
+                    />
                     {/* Administração RBAC (#3): criação e edição de Usuário e Cargo.
-              A listagem e o detalhe vêm do registro de MÓDULOS / ADMIN_DETAIL_ROUTES abaixo. */}
+                    A listagem e o detalhe vêm do registro de MÓDULOS / ADMIN_DETAIL_ROUTES abaixo. */}
                     <Route
                         path="admin/usuarios/novo"
                         element={
@@ -113,7 +142,7 @@ export function AppRoutes() {
                         }
                     />
                     {/* Doações de cesta (#6): criação, edição e detalhe. A listagem
-              /cestas vem do registro de MÓDULOS abaixo (component). */}
+                    /cestas vem do registro de MÓDULOS abaixo (component). */}
                     <Route
                         path="cestas/novo"
                         element={
@@ -139,8 +168,8 @@ export function AppRoutes() {
                         }
                     />
                     {/* Doações de roupa (#7): criação e detalhe. Sem edição — não há
-              ROUPA:UPDATE no RBAC atual. A listagem /roupas vem do registro
-              de MÓDULOS abaixo (component). */}
+                    ROUPA:UPDATE no RBAC atual. A listagem /roupas vem do registro
+                    de MÓDULOS abaixo (component). */}
                     <Route
                         path="roupas/novo"
                         element={
@@ -157,8 +186,29 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
+                    <Route
+                        path="visitas/listagem"
+                        element={
+                            <PermissionGuard permission="VISITA:READ" redirect>
+                                <VisitasPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route
+                        path="visitas/nova"
+                        element={
+                            <PermissionGuard permission="VISITA:CREATE" redirect>
+                                <VisitaFormPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route path="visitas/:id" element={
+                        <PermissionGuard permission="VISITA:READ" redirect>
+                            <VisitaDetailPage />
+                        </PermissionGuard>
+                    } />
                     {/* Atendimentos jurídicos: criação, edição e detalhe.
-              A listagem /juridico vem do registro de MÓDULOS abaixo. */}
+                    A listagem /juridico vem do registro de MÓDULOS abaixo. */}
                     <Route
                         path="juridico/novo"
                         element={
@@ -184,7 +234,7 @@ export function AppRoutes() {
                         }
                     />
                     {/* Atendimentos psicológicos: criação, edição e detalhe.
-              A listagem /psicologico vem do registro de MÓDULOS abaixo. */}
+                    A listagem /psicologico vem do registro de MÓDULOS abaixo. */}
                     <Route
                         path="psicologico/novo"
                         element={

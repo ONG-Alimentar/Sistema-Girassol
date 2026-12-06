@@ -147,11 +147,12 @@ classDiagram
     %% ===================== Voluntário externo (dado, não ator) =====================
     class VoluntarioExterno {
         +Long id
-        +String nome
-        +String telefone
+        +String nomeCompleto
+        +String contato
         +String frequencia
-        +String areaAtuacao
         +boolean ativo
+        +String atividadesDesenvolvidas
+        +String areaAtuacao
     }
 
     %% ===================== Enumerações =====================
@@ -183,7 +184,7 @@ Coluna "Fonte": `txt 3x` = item da seção 3 do `.txt`; `svg` = presente no diag
 | **ItemDoado** | Item/quantidade que compõe uma doação (compartilhado por cesta e roupa). | txt 3d/3e / svg (Informar itens doados) |
 | **Visita** | Atendimento avulso de visitante **sem** vínculo com família cadastrada. | txt 3f / svg |
 | **Documento** | Documento institucional (estatuto, CNPJ, alvará). | txt 3g / svg |
-| **VoluntarioExterno** | Voluntário da ONG que **não** usa o sistema — apenas dado gerido pela assistente social. | txt 3h / svg |
+| **VoluntarioExterno** | Voluntário da ONG que **não** usa o sistema — apenas dado gerido pela assistente social. | txt 3h / svg / wireframes 77–81 |
 
 ## Rastreabilidade (fonte por atributo)
 
@@ -200,7 +201,7 @@ e precisa de validação do grupo (ou remoção, se a entrega exigir fidelidade 
 | **DoacaoRoupa** | data, quantidadePecas, itens opcionais *(txt 3e)* | — |
 | **Visita** | nomeVisitante, data, horario, voluntário, servicoSolicitado *(txt 3f)* | — |
 | **Documento** | nome/tipo, arquivo *(txt 3g)* | dataUpload |
-| **VoluntarioExterno** | frequencia, ativo *(txt 3h)*, areaAtuacao *(svg extend)* | nome, telefone |
+| **VoluntarioExterno** | frequencia, ativo *(txt 3h)*, areaAtuacao *(svg extend)*, nomeCompleto, contato, atividadesDesenvolvidas *(wireframes 77–81)* | — |
 
 > A maior parte dos atributos de **Familia**, **Dependente** e **Atendimento** é `inf`:
 > as fontes canônicas não os enumeram. A enumeração anterior vinha do
@@ -230,8 +231,9 @@ e precisa de validação do grupo (ou remoção, se a entrega exigir fidelidade 
 
 ## Pendências / a revisar com o grupo
 
-- **Frequência do voluntário externo** (item h): modelada como `String frequencia`.
-  Avaliar se deve virar enum ou um histórico de presenças.
+- **Voluntário externo:** frequência, área de atuação e atividades desenvolvidas são
+  modeladas como texto, sem vocabulário controlado ou histórico de presenças definido
+  no escopo atual.
 - **Jurídico/Psicológico:** se a política final for "apenas registrar/editar" (pendência
   #1 dos casos de uso), a hierarquia não muda — só o RBAC.
 - **Endereco:** manter como classe (composição) ou achatar como atributos de `Familia`.
