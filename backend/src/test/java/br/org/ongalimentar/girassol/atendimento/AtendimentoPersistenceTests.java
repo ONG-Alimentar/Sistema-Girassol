@@ -1,6 +1,6 @@
-package br.org.ongalimentar.girassol;
+package br.org.ongalimentar.girassol.atendimento;
 
-import br.org.ongalimentar.girassol.atendimento.*;
+import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 import br.org.ongalimentar.girassol.familia.Dependente;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.rbac.Usuario;
