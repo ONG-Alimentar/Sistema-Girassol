@@ -11,12 +11,9 @@ import {
 } from '@mui/material';
 
 import { FamiliaForm } from '../features/familias/FamiliaForm';
-import { getFamilia } from '../features/familias/familiaApi';
+import { getFamilia } from '../api/familias';
 
-import {
-  emptyFamiliaForm,
-  toFamiliaFormValues,
-} from '../features/familias/types';
+import { emptyFamiliaForm, toFamiliaFormValues, } from '../features/familias/familiaMappers';
 
 import type { FamiliaFormValues } from '../features/familias/types';
 import type { FormMode } from '../components/forms/UnifiedForm';
