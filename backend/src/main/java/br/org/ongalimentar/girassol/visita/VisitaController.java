@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,17 +33,19 @@ public class VisitaController extends CrudController<Visita, Long, VisitaRequest
 		visita.setTurno(req.turno());
 		visita.setNome(req.nome().trim());
 		visita.setIdade(req.idade());
-		visita.setContato(req.contato());
+		visita.setContato(req.contato() == null ? null : req.contato().trim());
 		visita.setSituacao(req.situacao());
-		visita.setMotivoDaProcura(req.motivoDaProcura());
+		visita.setMotivoDaProcura(req.motivoDaProcura() == null ? null : req.motivoDaProcura().trim());
 		visita.setPedidoAtendido(req.pedidoAtendido());
-		visita.setObservacoes(req.observacoes());
+		visita.setObservacoes(req.observacoes() == null ? null : req.observacoes().trim());
 		return visita;
 	}
 
 	@Override
 	protected void apply(VisitaRequest req, Visita entity) {
-		throw new AccessDeniedException("Não é permitido editar visitas.");
+		// Inalcançável em prática: VisitaService.atualizar tem @PreAuthorize("denyAll()"),
+		// que é a barreira de segurança real e barra a chamada antes deste método ser executado.
+		throw new IllegalStateException("Não é permitido editar visitas.");
 	}
 
 	@Override

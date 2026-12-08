@@ -22,6 +22,7 @@ const atendimento = {
     diagnosticosPrevios: 'Nenhum diagnóstico prévio',
     historicoSubstancias: 'Nega uso',
     internacao: 'Sem histórico',
+    documentos: [],
 }
 
 const page = (content: unknown[]) => ({

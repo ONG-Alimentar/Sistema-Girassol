@@ -1,6 +1,7 @@
 package br.org.ongalimentar.girassol;
 
 import br.org.ongalimentar.girassol.documento.Documento;
+import br.org.ongalimentar.girassol.documento.TipoDocumento;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -27,7 +28,7 @@ class DocumentoPersistenceTests {
 	@Test
 	void createsSchemaAndPersistsDocumento() {
 		Documento documento = new Documento(
-			"RG",
+			TipoDocumento.RG,
 			"RG_Joao_Vitor.pdf",
 			"documentos/RG_Joao_Vitor.pdf",
 			"application/pdf",
@@ -45,7 +46,7 @@ class DocumentoPersistenceTests {
 		Documento persistido = entityManager.find(Documento.class, documentoId);
 
 		assertNotNull(persistido);
-		assertEquals("RG", persistido.getTipoDocumento());
+		assertEquals(TipoDocumento.RG, persistido.getTipoDocumento());
 		assertEquals("RG_Joao_Vitor.pdf", persistido.getNomeDocumento());
 		assertEquals("documentos/RG_Joao_Vitor.pdf", persistido.getCaminhoStorage());
 		assertEquals("application/pdf", persistido.getContentType());
@@ -65,7 +66,7 @@ class DocumentoPersistenceTests {
 		entityManager.persist(usuario);
 
 		Documento documento = new Documento(
-			"CPF",
+			TipoDocumento.CPF,
 			"CPF_Maria.pdf",
 			"documentos/CPF_Maria.pdf",
 			"application/pdf",
@@ -83,7 +84,7 @@ class DocumentoPersistenceTests {
 		Documento persistido = entityManager.find(Documento.class, documentoId);
 
 		assertNotNull(persistido);
-		assertEquals("CPF", persistido.getTipoDocumento());
+		assertEquals(TipoDocumento.CPF, persistido.getTipoDocumento());
 		assertNotNull(persistido.getCadastradoPor());
 		assertEquals("Usuário Responsável", persistido.getCadastradoPor().getNome());
 		assertEquals("responsavel@girassol.org.br", persistido.getCadastradoPor().getEmail());
@@ -92,7 +93,7 @@ class DocumentoPersistenceTests {
 	@Test
 	void persistsDocumentoWithoutOptionalTamanhoBytesAndDescricao() {
 		Documento documento = new Documento(
-			"CERTIDÃO DE NASCIMENTO",
+			TipoDocumento.CERTIDAO_NASCIMENTO,
 			"Certidao_Ana.jpg",
 			"documentos/Certidao_Ana.jpg",
 			"image/jpeg"
@@ -108,7 +109,7 @@ class DocumentoPersistenceTests {
 		Documento persistido = entityManager.find(Documento.class, documentoId);
 
 		assertNotNull(persistido);
-		assertEquals("CERTIDÃO DE NASCIMENTO", persistido.getTipoDocumento());
+		assertEquals(TipoDocumento.CERTIDAO_NASCIMENTO, persistido.getTipoDocumento());
 		assertEquals("Certidao_Ana.jpg", persistido.getNomeDocumento());
 		assertEquals("documentos/Certidao_Ana.jpg", persistido.getCaminhoStorage());
 		assertEquals("image/jpeg", persistido.getContentType());
@@ -120,7 +121,7 @@ class DocumentoPersistenceTests {
 	@Test
 	void allowsUpdatingDocumentoFields() {
 		Documento documento = new Documento(
-			"RG",
+			TipoDocumento.RG,
 			"RG_Antigo.pdf",
 			"documentos/RG_Antigo.pdf",
 			"application/pdf",
@@ -132,7 +133,7 @@ class DocumentoPersistenceTests {
 
 		Long documentoId = documento.getId();
 
-		documento.setTipoDocumento("COMPROVANTE DE RESIDÊNCIA");
+		documento.setTipoDocumento(TipoDocumento.COMPROVANTE_RESIDENCIA);
 		documento.setNomeDocumento("Comprovante_Atualizado.pdf");
 		documento.setCaminhoStorage("documentos/Comprovante_Atualizado.pdf");
 		documento.setContentType("application/pdf");
@@ -146,7 +147,7 @@ class DocumentoPersistenceTests {
 		Documento persistido = entityManager.find(Documento.class, documentoId);
 
 		assertNotNull(persistido);
-		assertEquals("COMPROVANTE DE RESIDÊNCIA", persistido.getTipoDocumento());
+		assertEquals(TipoDocumento.COMPROVANTE_RESIDENCIA, persistido.getTipoDocumento());
 		assertEquals("Comprovante_Atualizado.pdf", persistido.getNomeDocumento());
 		assertEquals("documentos/Comprovante_Atualizado.pdf", persistido.getCaminhoStorage());
 		assertEquals("application/pdf", persistido.getContentType());
@@ -158,7 +159,7 @@ class DocumentoPersistenceTests {
 	@Test
 	void removesPersistedDocumento() {
 		Documento documento = new Documento(
-			"RG",
+			TipoDocumento.RG,
 			"RG_Removido.pdf",
 			"documentos/RG_Removido.pdf",
 			"application/pdf"

@@ -9,6 +9,8 @@ import { UnifiedForm } from '../../components/forms/UnifiedForm'
 import { useAuth } from '../../auth/useAuth'
 import { useToast } from '../../hooks/useToast'
 
+const IDADE_MAXIMA = 120
+
 interface VisitaFormValues {
   data: string
   turno: string
@@ -26,7 +28,7 @@ function validate(values: VisitaFormValues): FormErrors {
   if (!values.data || !dayjs(values.data).isValid()) errors.data = 'Informe uma data válida.'
   if (!values.nome.trim()) errors.nome = 'O nome é obrigatório.'
   else if (values.nome.trim().length > 255) errors.nome = 'O nome deve ter até 255 caracteres.'
-  if (values.idade !== '' && (!Number.isInteger(values.idade) || values.idade < 0 || values.idade > 2147483647)) errors.idade = 'Informe uma idade inteira não negativa.'
+  if (values.idade !== '' && (!Number.isInteger(values.idade) || values.idade < 0 || values.idade > IDADE_MAXIMA)) errors.idade = 'Informe uma idade inteira não negativa.'
   if (values.contato.length > 255) errors.contato = 'O contato deve ter até 255 caracteres.'
   if (values.motivoDaProcura.length > 1000) errors.motivoDaProcura = 'O motivo deve ter até 1000 caracteres.'
   if (values.observacoes.length > 2000) errors.observacoes = 'As observações devem ter até 2000 caracteres.'

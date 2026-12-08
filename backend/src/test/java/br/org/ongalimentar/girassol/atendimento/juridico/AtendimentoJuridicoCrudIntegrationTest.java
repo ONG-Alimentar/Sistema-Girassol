@@ -1,11 +1,14 @@
 package br.org.ongalimentar.girassol.atendimento.juridico;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -146,20 +150,15 @@ class AtendimentoJuridicoCrudIntegrationTest {
     }
 
     @Test
-    void anexaERemoveDocumentosPreservandoDadosDoAtendimento() throws Exception {
+    void anexaBaixaERemoveDocumentosPreservandoDadosDoAtendimento() throws Exception {
         Long id = criarRetornandoId();
 
-        String responseJson = mvc.perform(post("/api/atendimentos-juridicos/" + id + "/documentos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-								{
-									"tipoDocumento": "RG",
-									"nomeDocumento": "rg_lucas.pdf",
-									"caminhoStorage": "atendimentos/juridicos/rg_lucas.pdf",
-									"contentType": "application/pdf",
-									"tamanhoBytes": 1024
-								}
-								"""))
+        MockMultipartFile arquivo = new MockMultipartFile(
+                "arquivo", "rg_lucas.pdf", "application/pdf", "conteudo-fake-do-rg".getBytes());
+
+        String responseJson = mvc.perform(multipart("/api/atendimentos-juridicos/" + id + "/documentos")
+                        .file(arquivo)
+                        .param("tipoDocumento", "RG"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.documentos.length()").value(1))
                 .andExpect(jsonPath("$.documentos[0].tipoDocumento").value("RG"))
@@ -184,6 +183,15 @@ class AtendimentoJuridicoCrudIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.documentos.length()").value(1))
                 .andExpect(jsonPath("$.orientacaoJuridica").value("Orientação editada"));
+
+        byte[] baixado = mvc.perform(get("/api/atendimentos-juridicos/" + id + "/documentos/" + documentoId + "/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("rg_lucas.pdf")))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        assertEquals("conteudo-fake-do-rg", new String(baixado));
 
         mvc.perform(delete("/api/atendimentos-juridicos/" + id + "/documentos/" + documentoId))
                 .andExpect(status().isNoContent());

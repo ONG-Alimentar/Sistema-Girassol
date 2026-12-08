@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -70,6 +71,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
 		String message = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
 		return build(status, message, req);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		ApiError body = new ApiError(Instant.now(), HttpStatus.PAYLOAD_TOO_LARGE.value(),
+				HttpStatus.PAYLOAD_TOO_LARGE.getReasonPhrase(), "Arquivo excede o tamanho máximo permitido (5MB).",
+				path(request), null);
+		return handleExceptionInternal(ex, body, headers, HttpStatus.PAYLOAD_TOO_LARGE, request);
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)

@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { Modalidade } from './atendimentosJuridicos'
+import type { DocumentoApresentado, Modalidade } from './atendimentosJuridicos'
 
 export interface AtendimentoPsicologico {
     id: number
@@ -17,6 +17,7 @@ export interface AtendimentoPsicologico {
     diagnosticosPrevios: string | null
     historicoSubstancias: string | null
     internacao: string | null
+    documentos: DocumentoApresentado[]
 }
 
 export interface AtendimentoPsicologicoListItem {
@@ -67,4 +68,32 @@ export function updateAtendimentoPsicologico(
 
 export function deleteAtendimentoPsicologico(id: string | number): Promise<unknown> {
     return apiFetch(`/api/atendimentos-psicologicos/${id}`, { method: 'DELETE' })
+}
+
+export function addDocumentoPsicologico(
+    atendimentoId: string | number,
+    arquivo: File,
+    tipoDocumento: string,
+): Promise<AtendimentoPsicologico> {
+    const body = new FormData()
+    body.append('arquivo', arquivo)
+    body.append('tipoDocumento', tipoDocumento)
+    return apiFetch<AtendimentoPsicologico>(`/api/atendimentos-psicologicos/${atendimentoId}/documentos`, {
+        method: 'POST',
+        body,
+    })
+}
+
+export function removeDocumentoPsicologico(
+    atendimentoId: string | number,
+    documentoId: number,
+): Promise<unknown> {
+    return apiFetch(`/api/atendimentos-psicologicos/${atendimentoId}/documentos/${documentoId}`, {
+        method: 'DELETE',
+    })
+}
+
+export function getDocumentoPsicologicoArquivoUrl(atendimentoId: string | number, documentoId: number): string {
+    const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+    return `${base}/api/atendimentos-psicologicos/${atendimentoId}/documentos/${documentoId}/arquivo`
 }

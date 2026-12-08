@@ -38,7 +38,11 @@ public abstract class CrudService<E, ID> {
 	public E atualizar(ID id, Consumer<E> patch) {
 		E entidade = repository.findById(id).orElseThrow(() -> naoEncontrado(id));
 		patch.accept(entidade);
-		return repository.save(entidade);
+		// Não chamar repository.save(entidade) aqui: a entidade já está managed nesta mesma
+		// persistence context (veio de findById), então o dirty checking do Hibernate já persiste
+		// as mudanças no flush. Um save()/merge() redundante aqui duplicava a inserção de filhos
+		// novos (cascade=ALL) adicionados a coleções dentro do patch.
+		return entidade;
 	}
 
 	@Transactional

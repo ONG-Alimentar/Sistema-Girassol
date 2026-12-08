@@ -6,18 +6,9 @@ export interface DocumentoApresentado {
     id: number
     tipoDocumento: string
     nomeDocumento: string
-    caminhoStorage: string
     contentType: string
     tamanhoBytes: number | null
     dataUpload: string
-}
-
-export interface DocumentoApresentadoRequest {
-    tipoDocumento: string
-    nomeDocumento: string
-    caminhoStorage: string
-    contentType: string
-    tamanhoBytes: number | null
 }
 
 export interface AtendimentoJuridico {
@@ -84,11 +75,15 @@ export function deleteAtendimentoJuridico(id: string | number): Promise<unknown>
 
 export function addDocumentoJuridico(
     atendimentoId: string | number,
-    req: DocumentoApresentadoRequest,
+    arquivo: File,
+    tipoDocumento: string,
 ): Promise<AtendimentoJuridico> {
+    const body = new FormData()
+    body.append('arquivo', arquivo)
+    body.append('tipoDocumento', tipoDocumento)
     return apiFetch<AtendimentoJuridico>(`/api/atendimentos-juridicos/${atendimentoId}/documentos`, {
         method: 'POST',
-        body: req,
+        body,
     })
 }
 
@@ -99,4 +94,9 @@ export function removeDocumentoJuridico(
     return apiFetch(`/api/atendimentos-juridicos/${atendimentoId}/documentos/${documentoId}`, {
         method: 'DELETE',
     })
+}
+
+export function getDocumentoJuridicoArquivoUrl(atendimentoId: string | number, documentoId: number): string {
+    const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+    return `${base}/api/atendimentos-juridicos/${atendimentoId}/documentos/${documentoId}/arquivo`
 }
