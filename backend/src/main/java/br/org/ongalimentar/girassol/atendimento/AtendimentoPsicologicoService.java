@@ -74,5 +74,6 @@ public class AtendimentoPsicologicoService extends CrudService<AtendimentoPsicol
         if (atendimento.getDependenteAtendido() != null) {
             atendimento.getDependenteAtendido().getNome();
         }
+        atendimento.getDocumentos().size();
     }
 }

@@ -50,14 +50,12 @@ class AtendimentoPersistenceTests {
 		juridico.addDocumento(new DocumentoApresentado(
 			"RG",
 			"rg_dependente.pdf",
-			"atendimentos/juridicos/rg_dependente.pdf",
 			"application/pdf",
 			1024L
 		));
 		juridico.addDocumento(new DocumentoApresentado(
 			"Comprovante de residência",
 			"comprovante_residencia.jpg",
-			"atendimentos/juridicos/comprovante_residencia.jpg",
 			"image/jpeg",
 			2048L
 		));
@@ -94,7 +92,6 @@ class AtendimentoPersistenceTests {
 			.findFirst()
 			.orElseThrow();
 		assertEquals("rg_dependente.pdf", rg.getNomeDocumento());
-		assertEquals("atendimentos/juridicos/rg_dependente.pdf", rg.getCaminhoStorage());
 		assertEquals("application/pdf", rg.getContentType());
 		assertEquals(1024L, rg.getTamanhoBytes());
 		assertNotNull(rg.getDataUpload());
@@ -105,7 +102,6 @@ class AtendimentoPersistenceTests {
 			.findFirst()
 			.orElseThrow();
 		assertEquals("comprovante_residencia.jpg", comprovanteResidencia.getNomeDocumento());
-		assertEquals("atendimentos/juridicos/comprovante_residencia.jpg", comprovanteResidencia.getCaminhoStorage());
 		assertEquals("image/jpeg", comprovanteResidencia.getContentType());
 		assertEquals(2048L, comprovanteResidencia.getTamanhoBytes());
 		assertNotNull(comprovanteResidencia.getDataUpload());

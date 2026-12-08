@@ -1,6 +1,7 @@
 package br.org.ongalimentar.girassol.atendimento.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import br.org.ongalimentar.girassol.atendimento.AtendimentoPsicologico;
 import br.org.ongalimentar.girassol.atendimento.Modalidade;
@@ -20,7 +21,8 @@ public record AtendimentoPsicologicoResponse(
         String condicoesInvestigadas,
         String diagnosticosPrevios,
         String historicoSubstancias,
-        String internacao
+        String internacao,
+        List<DocumentoApresentadoResponse> documentos
 ) {
     public static AtendimentoPsicologicoResponse from(AtendimentoPsicologico atendimento) {
         var dependente = atendimento.getDependenteAtendido();
@@ -40,7 +42,10 @@ public record AtendimentoPsicologicoResponse(
                 atendimento.getCondicoesInvestigadas(),
                 atendimento.getDiagnosticosPrevios(),
                 atendimento.getHistoricoSubstancias(),
-                atendimento.getInternacao()
+                atendimento.getInternacao(),
+                atendimento.getDocumentos().stream()
+                        .map(DocumentoApresentadoResponse::from)
+                        .toList()
         );
     }
 }

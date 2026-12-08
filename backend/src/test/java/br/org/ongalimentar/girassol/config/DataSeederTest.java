@@ -10,7 +10,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.org.ongalimentar.girassol.TestcontainersConfiguration;
+import br.org.ongalimentar.girassol.rbac.Cargo;
 import br.org.ongalimentar.girassol.rbac.CargoRepository;
+import br.org.ongalimentar.girassol.rbac.Permissao;
 import br.org.ongalimentar.girassol.rbac.PermissaoRepository;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;	
 
@@ -32,6 +34,9 @@ class DataSeederTest {
 	@Autowired
 	private UsuarioRepository usuarioRepository;
 
+	@Autowired
+	private DataSeeder dataSeeder;
+
 	@Test
 	void seedPopulaCatalogoCargosEAdmin() {
 		assertEquals(49, permissaoRepository.count());
@@ -49,5 +54,21 @@ class DataSeederTest {
 
 		// Admin de dev criado (app.seed.admin=true no profile dev).
 		assertTrue(usuarioRepository.existsByEmail("admin@ong.org"));
+	}
+
+	@Test
+	@Transactional
+	void seedSincronizaPermissoesFaltantesEmCargoJaExistente() {
+		Cargo administrador = cargoRepository.findByNome("ADMINISTRADOR").orElseThrow();
+		Permissao cestaUpdate = permissaoRepository.findByCodigo("CESTA:UPDATE").orElseThrow();
+		administrador.removerPermissao(cestaUpdate);
+		cargoRepository.save(administrador);
+		assertTrue(cargoRepository.findByNome("ADMINISTRADOR").orElseThrow().getPermissoes().stream()
+				.noneMatch(p -> p.getCodigo().equals("CESTA:UPDATE")));
+
+		dataSeeder.run();
+
+		Cargo sincronizado = cargoRepository.findByNome("ADMINISTRADOR").orElseThrow();
+		assertTrue(sincronizado.getPermissoes().stream().anyMatch(p -> p.getCodigo().equals("CESTA:UPDATE")));
 	}
 }
