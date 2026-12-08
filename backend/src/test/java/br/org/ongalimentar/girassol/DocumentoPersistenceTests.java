@@ -1,179 +1,192 @@
 package br.org.ongalimentar.girassol;
 
-import br.org.ongalimentar.girassol.documento.Documento;
-import br.org.ongalimentar.girassol.documento.TipoDocumento;
-import br.org.ongalimentar.girassol.rbac.Usuario;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import br.org.ongalimentar.girassol.documentos.Documento;
+import br.org.ongalimentar.girassol.documentos.DocumentoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @Transactional
 class DocumentoPersistenceTests {
 
-	@PersistenceContext
-	private EntityManager entityManager;
+    @Autowired
+    private DocumentoRepository repository;
 
-	@Test
-	void createsSchemaAndPersistsDocumento() {
-		Documento documento = new Documento(
-			TipoDocumento.RG,
-			"RG_Joao_Vitor.pdf",
-			"documentos/RG_Joao_Vitor.pdf",
-			"application/pdf",
-			1024L
-		);
-		documento.setDescricao("Documento de identificação");
+    @PersistenceContext
+    private EntityManager entityManager;
 
-		entityManager.persist(documento);
-		entityManager.flush();
+    private Documento criarDocumento() {
+        Documento documento = new Documento();
 
-		Long documentoId = documento.getId();
+        documento.setNome("Estatuto da ONG");
+        documento.setDescricao("Documento institucional");
+        documento.setArquivo(new byte[] { 10, 20, 30, 40 });
+        documento.setNomeArquivo("estatuto.pdf");
+        documento.setContentType("application/pdf");
 
-		entityManager.clear();
+        return documento;
+    }
 
-		Documento persistido = entityManager.find(Documento.class, documentoId);
+    @Test
+    void createsSchemaAndPersistsDocumento() {
+        Documento documento = criarDocumento();
 
-		assertNotNull(persistido);
-		assertEquals(TipoDocumento.RG, persistido.getTipoDocumento());
-		assertEquals("RG_Joao_Vitor.pdf", persistido.getNomeDocumento());
-		assertEquals("documentos/RG_Joao_Vitor.pdf", persistido.getCaminhoStorage());
-		assertEquals("application/pdf", persistido.getContentType());
-		assertEquals(1024L, persistido.getTamanhoBytes());
-		assertEquals("Documento de identificação", persistido.getDescricao());
-		assertNotNull(persistido.getDataUpload());
-		assertNull(persistido.getCadastradoPor());
-	}
+        documento.setDataUpload(LocalDate.of(2026, 12, 1));
 
-	@Test
-	void persistsDocumentoWithUsuarioCadastradoPor() {
-		Usuario usuario = new Usuario(
-			"Usuário Responsável",
-			"responsavel@girassol.org.br",
-			"senha-hash"
-		);
-		entityManager.persist(usuario);
+        repository.save(documento);
+        entityManager.flush();
 
-		Documento documento = new Documento(
-			TipoDocumento.CPF,
-			"CPF_Maria.pdf",
-			"documentos/CPF_Maria.pdf",
-			"application/pdf",
-			2048L
-		);
-		documento.setCadastradoPor(usuario);
+        Long id = documento.getId();
 
-		entityManager.persist(documento);
-		entityManager.flush();
+        entityManager.clear();
 
-		Long documentoId = documento.getId();
+        Documento persistido = repository.findById(id)
+                .orElseThrow();
 
-		entityManager.clear();
+        assertNotNull(persistido);
+        assertEquals("Estatuto da ONG", persistido.getNome());
+        assertEquals("Documento institucional", persistido.getDescricao());
+        assertEquals("estatuto.pdf", persistido.getNomeArquivo());
+        assertEquals("application/pdf", persistido.getContentType());
+        assertEquals(LocalDate.of(2026, 12, 1), persistido.getDataUpload());
 
-		Documento persistido = entityManager.find(Documento.class, documentoId);
+        assertArrayEquals(
+            new byte[] { 10, 20, 30, 40 },
+            persistido.getArquivo()
+        );
+    }
 
-		assertNotNull(persistido);
-		assertEquals(TipoDocumento.CPF, persistido.getTipoDocumento());
-		assertNotNull(persistido.getCadastradoPor());
-		assertEquals("Usuário Responsável", persistido.getCadastradoPor().getNome());
-		assertEquals("responsavel@girassol.org.br", persistido.getCadastradoPor().getEmail());
-	}
+    @Test
+    void definesCurrentDateWhenDocumentoHasNoUploadDate() {
+        Documento documento = criarDocumento();
 
-	@Test
-	void persistsDocumentoWithoutOptionalTamanhoBytesAndDescricao() {
-		Documento documento = new Documento(
-			TipoDocumento.CERTIDAO_NASCIMENTO,
-			"Certidao_Ana.jpg",
-			"documentos/Certidao_Ana.jpg",
-			"image/jpeg"
-		);
+        repository.save(documento);
+        entityManager.flush();
 
-		entityManager.persist(documento);
-		entityManager.flush();
+        assertNotNull(documento.getDataUpload());
+        assertEquals(LocalDate.now(), documento.getDataUpload());
+    }
 
-		Long documentoId = documento.getId();
+    @Test
+    void allowsDocumentoWithoutDescription() {
+        Documento documento = criarDocumento();
 
-		entityManager.clear();
+        documento.setDescricao(null);
 
-		Documento persistido = entityManager.find(Documento.class, documentoId);
+        repository.save(documento);
+        entityManager.flush();
 
-		assertNotNull(persistido);
-		assertEquals(TipoDocumento.CERTIDAO_NASCIMENTO, persistido.getTipoDocumento());
-		assertEquals("Certidao_Ana.jpg", persistido.getNomeDocumento());
-		assertEquals("documentos/Certidao_Ana.jpg", persistido.getCaminhoStorage());
-		assertEquals("image/jpeg", persistido.getContentType());
-		assertNull(persistido.getTamanhoBytes());
-		assertNull(persistido.getDescricao());
-		assertNotNull(persistido.getDataUpload());
-	}
+        Long id = documento.getId();
 
-	@Test
-	void allowsUpdatingDocumentoFields() {
-		Documento documento = new Documento(
-			TipoDocumento.RG,
-			"RG_Antigo.pdf",
-			"documentos/RG_Antigo.pdf",
-			"application/pdf",
-			512L
-		);
+        entityManager.clear();
 
-		entityManager.persist(documento);
-		entityManager.flush();
+        Documento persistido = repository.findById(id)
+                .orElseThrow();
 
-		Long documentoId = documento.getId();
+        assertNull(persistido.getDescricao());
+    }
 
-		documento.setTipoDocumento(TipoDocumento.COMPROVANTE_RESIDENCIA);
-		documento.setNomeDocumento("Comprovante_Atualizado.pdf");
-		documento.setCaminhoStorage("documentos/Comprovante_Atualizado.pdf");
-		documento.setContentType("application/pdf");
-		documento.setTamanhoBytes(4096L);
-		documento.setDescricao("Comprovante atualizado");
-		documento.setDataUpload(LocalDateTime.of(2026, 11, 21, 10, 30));
+    @Test
+    void persistsUpdatedDocumentoWithoutChangingFile() {
+        Documento documento = criarDocumento();
 
-		entityManager.flush();
-		entityManager.clear();
+        repository.save(documento);
+        entityManager.flush();
 
-		Documento persistido = entityManager.find(Documento.class, documentoId);
+        Long id = documento.getId();
+        LocalDate dataOriginal = documento.getDataUpload();
 
-		assertNotNull(persistido);
-		assertEquals(TipoDocumento.COMPROVANTE_RESIDENCIA, persistido.getTipoDocumento());
-		assertEquals("Comprovante_Atualizado.pdf", persistido.getNomeDocumento());
-		assertEquals("documentos/Comprovante_Atualizado.pdf", persistido.getCaminhoStorage());
-		assertEquals("application/pdf", persistido.getContentType());
-		assertEquals(4096L, persistido.getTamanhoBytes());
-		assertEquals("Comprovante atualizado", persistido.getDescricao());
-		assertEquals(LocalDateTime.of(2026, 11, 21, 10, 30), persistido.getDataUpload());
-	}
+        entityManager.clear();
 
-	@Test
-	void removesPersistedDocumento() {
-		Documento documento = new Documento(
-			TipoDocumento.RG,
-			"RG_Removido.pdf",
-			"documentos/RG_Removido.pdf",
-			"application/pdf"
-		);
+        Documento persistido = repository.findById(id)
+                .orElseThrow();
 
-		entityManager.persist(documento);
-		entityManager.flush();
+        persistido.setNome("Estatuto atualizado");
+        persistido.setDescricao("Nova descrição");
 
-		Long documentoId = documento.getId();
+        repository.save(persistido);
+        entityManager.flush();
+        entityManager.clear();
 
-		entityManager.remove(documento);
-		entityManager.flush();
-		entityManager.clear();
+        Documento atualizado = repository.findById(id)
+                .orElseThrow();
 
-		assertNull(entityManager.find(Documento.class, documentoId));
-	}
+        assertEquals("Estatuto atualizado", atualizado.getNome());
+        assertEquals("Nova descrição", atualizado.getDescricao());
+        assertEquals("estatuto.pdf", atualizado.getNomeArquivo());
+        assertEquals("application/pdf", atualizado.getContentType());
+        assertEquals(dataOriginal, atualizado.getDataUpload());
+
+        assertArrayEquals(
+            new byte[] { 10, 20, 30, 40 },
+            atualizado.getArquivo()
+        );
+    }
+
+    @Test
+    void persistsReplacementFile() {
+        Documento documento = criarDocumento();
+
+        repository.save(documento);
+        entityManager.flush();
+
+        Long id = documento.getId();
+
+        entityManager.clear();
+
+        Documento persistido = repository.findById(id)
+                .orElseThrow();
+
+        byte[] novoArquivo = new byte[] { 50, 60, 70 };
+
+        persistido.setArquivo(novoArquivo);
+        persistido.setNomeArquivo("novo.png");
+        persistido.setContentType("image/png");
+        persistido.setDataUpload(LocalDate.of(2026, 12, 2));
+
+        repository.save(persistido);
+        entityManager.flush();
+        entityManager.clear();
+
+        Documento atualizado = repository.findById(id)
+                .orElseThrow();
+
+        assertArrayEquals(novoArquivo, atualizado.getArquivo());
+        assertEquals("novo.png", atualizado.getNomeArquivo());
+        assertEquals("image/png", atualizado.getContentType());
+        assertEquals(
+            LocalDate.of(2026, 12, 2),
+            atualizado.getDataUpload()
+        );
+    }
+
+    @Test
+    void deletesDocumento() {
+        Documento documento = criarDocumento();
+
+        repository.save(documento);
+        entityManager.flush();
+
+        Long id = documento.getId();
+
+        repository.delete(documento);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertFalse(repository.existsById(id));
+    }
 }

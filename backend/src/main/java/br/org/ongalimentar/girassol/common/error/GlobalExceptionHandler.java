@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -76,10 +77,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		String mensagem = "Arquivo excede o tamanho máximo permitido.";
 		ApiError body = new ApiError(Instant.now(), HttpStatus.PAYLOAD_TOO_LARGE.value(),
-				HttpStatus.PAYLOAD_TOO_LARGE.getReasonPhrase(), "Arquivo excede o tamanho máximo permitido (5MB).",
-				path(request), null);
+				HttpStatus.PAYLOAD_TOO_LARGE.getReasonPhrase(), mensagem, path(request),
+				List.of(new ApiError.FieldError("arquivo", mensagem)));
 		return handleExceptionInternal(ex, body, headers, HttpStatus.PAYLOAD_TOO_LARGE, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMissingServletRequestPart(MissingServletRequestPartException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		String campo = ex.getRequestPartName();
+		String mensagem = "Parte obrigatória não enviada: " + campo;
+		ApiError body = new ApiError(Instant.now(), HttpStatus.BAD_REQUEST.value(),
+				HttpStatus.BAD_REQUEST.getReasonPhrase(), mensagem, path(request),
+				List.of(new ApiError.FieldError(campo, mensagem)));
+		return handleExceptionInternal(ex, body, headers, HttpStatus.BAD_REQUEST, request);
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)

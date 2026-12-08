@@ -14,6 +14,7 @@ export class ApiError extends Error {
 
 export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
   body?: BodyInit | object | null
+  responseType?: 'json' | 'blob'
 }
 
 async function parseBody(response: Response): Promise<unknown> {
@@ -29,7 +30,12 @@ export async function apiFetch<T = unknown>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const { body, headers, ...rest } = options
+  const {
+    body,
+    headers,
+    responseType = 'json',
+    ...rest
+  } = options
 
   const isJsonBody =
     body !== undefined &&
@@ -40,7 +46,7 @@ export async function apiFetch<T = unknown>(
   const response = await fetch(`${API_URL}${path}`, {
     credentials: 'include',
     headers: {
-      Accept: 'application/json',
+      Accept: responseType === 'blob' ? '*/*' : 'application/json',
       ...(isJsonBody ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
@@ -65,5 +71,8 @@ export async function apiFetch<T = unknown>(
   }
 
   if (response.status === 204) return null as T
+  if (responseType === 'blob') {
+    return (await response.blob()) as T
+  }
   return parseBody(response) as Promise<T>
 }

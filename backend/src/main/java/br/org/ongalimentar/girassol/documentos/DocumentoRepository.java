@@ -1,4 +1,4 @@
-package br.org.ongalimentar.girassol.documento;
+package br.org.ongalimentar.girassol.documentos;
 
 import br.org.ongalimentar.girassol.common.crud.BaseRepository;
 

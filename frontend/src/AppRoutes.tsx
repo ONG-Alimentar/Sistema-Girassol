@@ -33,6 +33,8 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { FamiliaFormPage } from './pages/FamiliaFormPage'
 import { VoluntarioExternoDetailPage } from './pages/voluntarios/VoluntarioExternoDetailPage'
 import { VoluntarioExternoFormPage } from './pages/voluntarios/VoluntarioExternoFormPage'
+import { DocumentoDetailPage } from './pages/documentos/DocumentoDetailPage'
+import { DocumentoFormPage } from './pages/documentos/DocumentoFormPage'
 
 const ExampleListPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleListPage').then((module) => ({ default: module.ExampleListPage }))) : () => null
 const ExampleDetailPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleDetailPage').then((module) => ({ default: module.ExampleDetailPage }))) : () => null
@@ -183,6 +185,32 @@ export function AppRoutes() {
                         element={
                             <PermissionGuard permission="ROUPA:READ" redirect>
                                 <RoupaDetailPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    {/* Documentação: criação, edição e detalhe. A listagem
+                    /documentacao vem do registro de MÓDULOS abaixo (component). */}
+                    <Route
+                        path="documentacao/novo"
+                        element={
+                            <PermissionGuard permission="DOCUMENTACAO:CREATE" redirect>
+                                <DocumentoFormPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route
+                        path="documentacao/:id/editar"
+                        element={
+                            <PermissionGuard permission="DOCUMENTACAO:UPDATE" redirect>
+                                <DocumentoFormPage />
+                            </PermissionGuard>
+                        }
+                    />
+                    <Route
+                        path="documentacao/:id"
+                        element={
+                            <PermissionGuard permission="DOCUMENTACAO:READ" redirect>
+                                <DocumentoDetailPage />
                             </PermissionGuard>
                         }
                     />
