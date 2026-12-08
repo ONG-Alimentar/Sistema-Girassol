@@ -7,8 +7,8 @@ const page = (content: unknown[]) => ({
   totalPages: content.length === 0 ? 0 : 1, first: true, last: true, sort: 'UNSORTED',
 })
 
-const cargoAdmin = { id: 1, nome: 'ADMINISTRADOR', totalUsuarios: 1, permissoes: [] }
-const cargoGerente = { id: 2, nome: 'GERENTE', totalUsuarios: 0, permissoes: [] }
+const cargoAdmin = { id: 1, nome: 'ADMINISTRADOR', totalUsuarios: 1, permissoes: [], usuarios: [] }
+const cargoGerente = { id: 2, nome: 'GERENTE', totalUsuarios: 0, permissoes: [], usuarios: [] }
 
 const usuario = {
   id: 7, nome: 'Ana Gestora', email: 'ana@ong.org', ativo: true,
@@ -16,7 +16,10 @@ const usuario = {
 }
 
 const permissaoLeitura = { id: 9, codigo: 'FAMILIA:READ' }
-const cargo = { id: 2, nome: 'GERENTE', totalUsuarios: 0, permissoes: [permissaoLeitura] }
+const cargo = {
+  id: 2, nome: 'GERENTE', totalUsuarios: 1, permissoes: [permissaoLeitura],
+  usuarios: [{ id: 7, nome: 'Ana Gestora' }],
+}
 
 afterEach(() => {
   cleanup()
@@ -173,12 +176,13 @@ describe('CargoFormPage — cadastro/edição (#3)', () => {
     })
 
     expect(await screen.findByRole('heading', { name: 'Cadastrar cargo' })).toBeInTheDocument()
+    expect(screen.getByText('Salve o cargo para então vincular usuários a ele.')).toBeInTheDocument()
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Voluntário' } })
     fireEvent.click(await screen.findByRole('checkbox', { name: 'FAMILIA:READ' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/admin/cargos/50'))
-    expect(posted).toEqual({ nome: 'Voluntário', permissaoIds: [9] })
+    expect(posted).toEqual({ nome: 'Voluntário', permissaoIds: [9], usuarioIds: [] })
   })
 
   it('bloqueia o envio sem nome', async () => {
@@ -195,6 +199,7 @@ describe('CargoFormPage — cadastro/edição (#3)', () => {
     let putted: unknown
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       if (url.includes('/api/permissoes')) return jsonResponse(page([permissaoLeitura]))
+      if (url.includes('/api/usuarios')) return jsonResponse(page([usuario]))
       if (url.endsWith('/api/cargos/2') && init?.method === 'PUT') {
         putted = JSON.parse(String(init.body))
         return jsonResponse(cargo)
@@ -210,12 +215,13 @@ describe('CargoFormPage — cadastro/edição (#3)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Editar cargo' })).toBeInTheDocument()
     expect(await screen.findByRole('checkbox', { name: 'FAMILIA:READ' })).toBeChecked()
+    expect(await screen.findByRole('checkbox', { name: 'Ana Gestora (ana@ong.org)' })).toBeChecked()
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Gerente Sênior' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/admin/cargos/2'))
-    expect(putted).toEqual({ nome: 'Gerente Sênior', permissaoIds: [9] })
+    expect(putted).toEqual({ nome: 'Gerente Sênior', permissaoIds: [9], usuarioIds: [7] })
   })
 
   it('exclui com confirmação (DELETE) e volta à listagem', async () => {
