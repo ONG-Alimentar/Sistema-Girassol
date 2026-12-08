@@ -10,6 +10,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,5 +69,46 @@ public class GlobalExceptionHandler {
 		ApiError body = new ApiError(Instant.now(), status.value(), status.getReasonPhrase(),
 				message, req.getRequestURI(), null);
 		return ResponseEntity.status(status).body(body);
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiError> handleMaxUploadSize(
+			MaxUploadSizeExceededException ex,
+			HttpServletRequest request) {
+
+		HttpStatus status = HttpStatus.PAYLOAD_TOO_LARGE;
+		String mensagem = "O arquivo deve ter no máximo 10 MB.";
+
+		ApiError error = new ApiError(
+			Instant.now(),
+			status.value(),
+			status.getReasonPhrase(),
+			mensagem,
+			request.getRequestURI(),
+			List.of(new ApiError.FieldError("arquivo", mensagem))
+		);
+
+		return ResponseEntity.status(status).body(error);
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ApiError> handleMissingRequestPart(
+			MissingServletRequestPartException ex,
+			HttpServletRequest request) {
+
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		String campo = ex.getRequestPartName();
+		String mensagem = "Parte obrigatória não enviada: " + campo;
+
+		ApiError error = new ApiError(
+			Instant.now(),
+			status.value(),
+			status.getReasonPhrase(),
+			mensagem,
+			request.getRequestURI(),
+			List.of(new ApiError.FieldError(campo, mensagem))
+		);
+
+		return ResponseEntity.status(status).body(error);
 	}
 }

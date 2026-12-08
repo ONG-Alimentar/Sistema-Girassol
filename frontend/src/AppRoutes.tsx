@@ -24,6 +24,8 @@ import { RoupaDetailPage } from './pages/roupas/RoupaDetailPage'
 import { RoupaFormPage } from './pages/roupas/RoupaFormPage'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { FamiliaFormPage } from './pages/FamiliaFormPage';
+import { DocumentoDetailPage } from './pages/documentos/DocumentoDetailPage'
+import { DocumentoFormPage } from './pages/documentos/DocumentoFormPage'
 
 const ExampleListPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleListPage').then((module) => ({ default: module.ExampleListPage }))) : () => null
 const ExampleDetailPage = import.meta.env.DEV ? lazy(() => import('./pages/examples/ExampleDetailPage').then((module) => ({ default: module.ExampleDetailPage }))) : () => null
@@ -153,6 +155,33 @@ export function AppRoutes() {
               </PermissionGuard>
             }
           />
+          <Route
+          path="documentacao/novo"
+          element={
+            <PermissionGuard permission="DOCUMENTACAO:CREATE" redirect>
+              <DocumentoFormPage />
+            </PermissionGuard>
+          }
+          />
+
+          <Route
+            path="documentacao/:id/editar"
+            element={
+              <PermissionGuard permission="DOCUMENTACAO:UPDATE" redirect>
+                <DocumentoFormPage />
+              </PermissionGuard>
+            }
+          />
+
+          <Route
+            path="documentacao/:id"
+            element={
+              <PermissionGuard permission="DOCUMENTACAO:READ" redirect>
+                <DocumentoDetailPage />
+              </PermissionGuard>
+            }
+          />
+
           {MODULES.map((m) => {
             const Page = m.component
             return (

@@ -24,9 +24,6 @@ public class Documento {
     @Column(columnDefinition = "text")
     private String descricao;
 
-    @Column(nullable = false)
-    private String tipo;
-
     @Column(nullable = false, columnDefinition = "bytea")
     private byte[] arquivo;
 
@@ -68,15 +65,7 @@ public class Documento {
     public void setDescricao(String descricao) {
         this.descricao = descricao;
     }
-
-    public String getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
-    }
-
+    
     public byte[] getArquivo() {
         return arquivo;
     }
