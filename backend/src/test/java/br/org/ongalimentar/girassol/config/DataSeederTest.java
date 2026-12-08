@@ -14,7 +14,7 @@ import br.org.ongalimentar.girassol.rbac.Cargo;
 import br.org.ongalimentar.girassol.rbac.CargoRepository;
 import br.org.ongalimentar.girassol.rbac.Permissao;
 import br.org.ongalimentar.girassol.rbac.PermissaoRepository;
-import br.org.ongalimentar.girassol.rbac.UsuarioRepository;	
+import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
 /**
  * Smoke test do seed RBAC: com o profile {@code dev} ativo, o {@link DataSeeder}
@@ -48,9 +48,8 @@ class DataSeederTest {
 		assertTrue(cargoRepository.findByNome("PSICOLOGO").isPresent());
 		assertTrue(permissaoRepository.findByCodigo("DOCUMENTACAO:UPDATE").isPresent());
 		assertTrue(cargoRepository.findByNome("ADMINISTRADOR").orElseThrow().getPermissoes().stream().anyMatch(p -> "DOCUMENTACAO:UPDATE".equals(p.getCodigo())));
-		assertTrue(cargoRepository.findByNome("ASSISTENTE_SOCIAL").orElseThrow().getPermissoes().stream().anyMatch(p -> "DOCUMENTACAO:UPDATE".equals(p.getCodigo()))
-		
-);
+		assertTrue(cargoRepository.findByNome("ASSISTENTE_SOCIAL").orElseThrow().getPermissoes().stream()
+				.anyMatch(p -> "DOCUMENTACAO:UPDATE".equals(p.getCodigo())));
 
 		// Admin de dev criado (app.seed.admin=true no profile dev).
 		assertTrue(usuarioRepository.existsByEmail("admin@ong.org"));

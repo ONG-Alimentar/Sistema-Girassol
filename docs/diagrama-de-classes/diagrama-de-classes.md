@@ -139,8 +139,10 @@ classDiagram
     class Documento {
         +Long id
         +String nome
-        +String tipo
-        +String arquivo
+        +String descricao
+        +byte[] arquivo
+        +String nomeArquivo
+        +String contentType
         +LocalDate dataUpload
     }
 

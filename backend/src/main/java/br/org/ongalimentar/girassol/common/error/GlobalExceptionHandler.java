@@ -85,9 +85,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected ResponseEntity<Object> handleMissingServletRequestPartException(
-			MissingServletRequestPartException ex, HttpHeaders headers, HttpStatusCode status,
-			WebRequest request) {
+	protected ResponseEntity<Object> handleMissingServletRequestPart(MissingServletRequestPartException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 		String campo = ex.getRequestPartName();
 		String mensagem = "Parte obrigatória não enviada: " + campo;
 		ApiError body = new ApiError(Instant.now(), HttpStatus.BAD_REQUEST.value(),
