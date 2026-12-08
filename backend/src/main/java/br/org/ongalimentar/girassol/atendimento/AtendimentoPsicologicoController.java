@@ -8,8 +8,20 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import br.org.ongalimentar.girassol.atendimento.dto.AtendimentoPsicologicoRequest;
 import br.org.ongalimentar.girassol.atendimento.dto.AtendimentoPsicologicoResponse;
@@ -37,14 +49,20 @@ public class AtendimentoPsicologicoController
     private final AtendimentoPsicologicoService service;
     private final FamiliaRepository familiaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final ArmazenamentoDocumentoService armazenamentoDocumentoService;
+    private final DocumentoApresentadoPsicologicoConteudoRepository conteudoRepository;
 
     public AtendimentoPsicologicoController(
             AtendimentoPsicologicoService service,
             FamiliaRepository familiaRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            ArmazenamentoDocumentoService armazenamentoDocumentoService,
+            DocumentoApresentadoPsicologicoConteudoRepository conteudoRepository) {
         this.service = service;
         this.familiaRepository = familiaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.armazenamentoDocumentoService = armazenamentoDocumentoService;
+        this.conteudoRepository = conteudoRepository;
     }
 
     @Override
@@ -90,6 +108,59 @@ public class AtendimentoPsicologicoController
     @Override
     protected AtendimentoPsicologicoResponse toResponse(AtendimentoPsicologico atendimento) {
         return AtendimentoPsicologicoResponse.from(atendimento);
+    }
+
+    @PostMapping(value = "/{id}/documentos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public AtendimentoPsicologicoResponse adicionarDocumento(
+            @PathVariable Long id,
+            @RequestParam("arquivo") MultipartFile arquivo,
+            @RequestParam String tipoDocumento) {
+        ArmazenamentoDocumentoService.ArquivoRecebido recebido = armazenamentoDocumentoService.processar(arquivo);
+        DocumentoApresentadoPsicologico novoDocumento = new DocumentoApresentadoPsicologico(
+                tipoDocumento, recebido.nomeDocumento(), recebido.contentType(), recebido.tamanhoBytes());
+
+        AtendimentoPsicologico atualizado = service.atualizar(id, atendimento -> atendimento.addDocumento(novoDocumento));
+        conteudoRepository.save(new DocumentoApresentadoPsicologicoConteudo(novoDocumento, recebido.conteudo()));
+
+        return toResponse(atualizado);
+    }
+
+    @GetMapping("/{id}/documentos/{documentoId}/arquivo")
+    public ResponseEntity<byte[]> baixarDocumento(
+            @PathVariable Long id,
+            @PathVariable Long documentoId) {
+        AtendimentoPsicologico atendimento = service.buscar(id);
+        DocumentoApresentadoPsicologico documento = atendimento.getDocumentos().stream()
+                .filter(doc -> documentoId.equals(doc.getId()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Documento não encontrado no atendimento: " + documentoId));
+        DocumentoApresentadoPsicologicoConteudo conteudo = conteudoRepository.findById(documentoId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Conteúdo do documento não encontrado: " + documentoId));
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(documento.getContentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + documento.getNomeDocumento() + "\"")
+                .body(conteudo.getConteudo());
+    }
+
+    @DeleteMapping("/{id}/documentos/{documentoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerDocumento(
+            @PathVariable Long id,
+            @PathVariable Long documentoId) {
+        service.atualizar(id, atendimento -> {
+            DocumentoApresentadoPsicologico alvo = atendimento.getDocumentos().stream()
+                    .filter(doc -> documentoId.equals(doc.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Documento não encontrado no atendimento: " + documentoId));
+
+            atendimento.removeDocumento(alvo);
+        });
     }
 
     /** Filtros: {@code ?familia=}, {@code ?profissional=}, {@code ?modalidade=}, {@code ?q=} e intervalo de datas. */

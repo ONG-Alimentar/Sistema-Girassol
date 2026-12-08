@@ -19,6 +19,7 @@ import { ApiError } from '../../api/client'
 import {
     addDocumentoJuridico,
     deleteAtendimentoJuridico,
+    getDocumentoJuridicoArquivoUrl,
     removeDocumentoJuridico,
     type AtendimentoJuridico,
     type Modalidade,
@@ -71,9 +72,7 @@ export function JuridicoDetailPage() {
     const [mostrandoFormDoc, setMostrandoFormDoc] = useState(false)
     const [salvandoDoc, setSalvandoDoc] = useState(false)
     const [tipoDocumento, setTipoDocumento] = useState('')
-    const [nomeDocumento, setNomeDocumento] = useState('')
-    const [caminhoStorage, setCaminhoStorage] = useState('')
-    const [contentType, setContentType] = useState('application/pdf')
+    const [arquivo, setArquivo] = useState<File | null>(null)
 
     async function handleExcluir(atendimento: AtendimentoJuridico) {
         const ok = await confirm({
@@ -97,23 +96,16 @@ export function JuridicoDetailPage() {
     }
 
     async function handleAdicionarDocumento(atendimentoId: number) {
-        if (!tipoDocumento.trim() || !nomeDocumento.trim() || !caminhoStorage.trim() || !contentType.trim()) {
-            showToast('Preencha tipo, nome, caminho e tipo de conteúdo do documento.', 'error')
+        if (!tipoDocumento.trim() || !arquivo) {
+            showToast('Selecione um arquivo e informe o tipo do documento.', 'error')
             return
         }
         setSalvandoDoc(true)
         try {
-            await addDocumentoJuridico(atendimentoId, {
-                tipoDocumento: tipoDocumento.trim(),
-                nomeDocumento: nomeDocumento.trim(),
-                caminhoStorage: caminhoStorage.trim(),
-                contentType: contentType.trim(),
-                tamanhoBytes: null,
-            })
+            await addDocumentoJuridico(atendimentoId, arquivo, tipoDocumento.trim())
             showToast('Documento anexado.', 'success')
             setTipoDocumento('')
-            setNomeDocumento('')
-            setCaminhoStorage('')
+            setArquivo(null)
             setMostrandoFormDoc(false)
             setRefreshKey((k) => k + 1)
         } catch (cause) {
@@ -212,27 +204,15 @@ export function JuridicoDetailPage() {
                                                 placeholder="Ex: RG, Certidão de Nascimento"
                                                 required
                                             />
-                                            <TextInput
-                                                label="Nome do arquivo"
-                                                value={nomeDocumento}
-                                                onChange={setNomeDocumento}
-                                                placeholder="Ex: rg_responsavel.pdf"
-                                                required
-                                            />
-                                            <TextInput
-                                                label="Caminho no storage"
-                                                value={caminhoStorage}
-                                                onChange={setCaminhoStorage}
-                                                placeholder="Ex: atendimentos/juridicos/rg_responsavel.pdf"
-                                                required
-                                            />
-                                            <TextInput
-                                                label="Content-Type"
-                                                value={contentType}
-                                                onChange={setContentType}
-                                                placeholder="application/pdf"
-                                                required
-                                            />
+                                            <Button component="label" variant="outlined" size="small" sx={{ alignSelf: 'flex-start' }}>
+                                                {arquivo ? arquivo.name : 'Selecionar arquivo'}
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    accept="application/pdf,image/jpeg,image/png"
+                                                    onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+                                                />
+                                            </Button>
                                             <Stack direction="row" spacing={1}>
                                                 <Button
                                                     variant="contained"
@@ -278,7 +258,15 @@ export function JuridicoDetailPage() {
                                             >
                                                 <ListItemText
                                                     primary={`${doc.tipoDocumento} — ${doc.nomeDocumento}`}
-                                                    secondary={doc.caminhoStorage}
+                                                    secondary={
+                                                        <a
+                                                            href={getDocumentoJuridicoArquivoUrl(item.id, doc.id)}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            Baixar arquivo
+                                                        </a>
+                                                    }
                                                 />
                                             </ListItem>
                                         ))}

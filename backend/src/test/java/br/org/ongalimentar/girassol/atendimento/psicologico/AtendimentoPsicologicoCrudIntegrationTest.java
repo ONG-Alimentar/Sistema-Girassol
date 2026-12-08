@@ -1,11 +1,14 @@
 package br.org.ongalimentar.girassol.atendimento.psicologico;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -141,6 +145,43 @@ class AtendimentoPsicologicoCrudIntegrationTest {
 
         mvc.perform(delete("/api/atendimentos-psicologicos/" + id)).andExpect(status().isNoContent());
         mvc.perform(get("/api/atendimentos-psicologicos/" + id)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anexaBaixaERemoveDocumentosPreservandoDadosDoAtendimento() throws Exception {
+        Long id = criarRetornandoId();
+
+        MockMultipartFile arquivo = new MockMultipartFile(
+                "arquivo", "laudo_mariana.pdf", "application/pdf", "conteudo-fake-do-laudo".getBytes());
+
+        String responseJson = mvc.perform(multipart("/api/atendimentos-psicologicos/" + id + "/documentos")
+                        .file(arquivo)
+                        .param("tipoDocumento", "LAUDO"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.documentos.length()").value(1))
+                .andExpect(jsonPath("$.documentos[0].tipoDocumento").value("LAUDO"))
+                .andExpect(jsonPath("$.documentos[0].nomeDocumento").value("laudo_mariana.pdf"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Integer documentoId = com.jayway.jsonpath.JsonPath.read(responseJson, "$.documentos[0].id");
+
+        byte[] baixado = mvc.perform(get("/api/atendimentos-psicologicos/" + id + "/documentos/" + documentoId + "/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("laudo_mariana.pdf")))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        assertEquals("conteudo-fake-do-laudo", new String(baixado));
+
+        mvc.perform(delete("/api/atendimentos-psicologicos/" + id + "/documentos/" + documentoId))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/atendimentos-psicologicos/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentos.length()").value(0));
     }
 
     @Test
