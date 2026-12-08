@@ -3,6 +3,7 @@ package br.org.ongalimentar.girassol.config;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,15 +90,18 @@ public class DataSeeder implements CommandLineRunner {
 
 	private void garantirCargos(Map<String, Permissao> porCodigo) {
 		CARGOS.forEach((nome, codigos) -> {
-			if (cargoRepository.findByNome(nome).isPresent()) {
-				return;
-			}
-			Cargo cargo = new Cargo(nome);
+			Optional<Cargo> existente = cargoRepository.findByNome(nome);
+			Cargo cargo = existente.orElseGet(() -> new Cargo(nome));
+			int antes = cargo.getPermissoes().size();
 			for (String codigo : codigos) {
 				cargo.adicionarPermissao(porCodigo.get(codigo));
 			}
 			cargoRepository.save(cargo);
-			log.info("Seed RBAC: cargo '{}' criado com {} permissões", nome, codigos.size());
+			if (existente.isEmpty()) {
+				log.info("Seed RBAC: cargo '{}' criado com {} permissões", nome, codigos.size());
+			} else if (cargo.getPermissoes().size() > antes) {
+				log.info("Seed RBAC: cargo '{}' atualizado, agora com {} permissões", nome, cargo.getPermissoes().size());
+			}
 		});
 	}
 
