@@ -13,6 +13,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 
+import br.org.ongalimentar.girassol.atendimento.AtendimentoJuridicoRepository;
+import br.org.ongalimentar.girassol.atendimento.AtendimentoPsicologicoRepository;
+import br.org.ongalimentar.girassol.auth.SenhaResetTokenRepository;
+import br.org.ongalimentar.girassol.visita.VisitaRepository;
+
 @Service
 public class UsuarioService extends CrudService<Usuario, Long> {
 
@@ -20,9 +25,24 @@ public class UsuarioService extends CrudService<Usuario, Long> {
 
 	private final UsuarioRepository repository;
 
-	public UsuarioService(UsuarioRepository repository) {
-		super(repository, "Usuário");
-		this.repository = repository;
+	private final AtendimentoJuridicoRepository atendimentoJuridicoRepository;
+	private final AtendimentoPsicologicoRepository atendimentoPsicologicoRepository;
+	private final VisitaRepository visitaRepository;
+	private final SenhaResetTokenRepository senhaResetTokenRepository;
+
+	public UsuarioService(
+        UsuarioRepository repository,
+        AtendimentoJuridicoRepository atendimentoJuridicoRepository,
+        AtendimentoPsicologicoRepository atendimentoPsicologicoRepository,
+        VisitaRepository visitaRepository,
+        SenhaResetTokenRepository senhaResetTokenRepository) {
+
+    super(repository, "Usuário");
+    this.repository = repository;
+    this.atendimentoJuridicoRepository = atendimentoJuridicoRepository;
+    this.atendimentoPsicologicoRepository = atendimentoPsicologicoRepository;
+    this.visitaRepository = visitaRepository;
+    this.senhaResetTokenRepository = senhaResetTokenRepository;
 	}
 
 	@Override
@@ -67,8 +87,25 @@ public class UsuarioService extends CrudService<Usuario, Long> {
 	@Transactional
 	@PreAuthorize("hasAuthority('USUARIO:DELETE')")
 	public void excluir(Long id) {
+		// Confirma que o usuário existe.
+		super.buscar(id);
+
+		if (atendimentoJuridicoRepository.existsByProfissional_Id(id)
+				|| atendimentoPsicologicoRepository.existsByProfissional_Id(id)
+				|| visitaRepository.existsByCriadoPor_Id(id)) {
+
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT,
+					"Não é possível excluir este usuário porque existem atendimentos ou visitas vinculados. "
+							+ "Desative o usuário para preservar o histórico.");
+		}
+
 		long adminsAntes = repository.countAtivosComPermissao(PERMISSAO_ADMIN);
+
+		senhaResetTokenRepository.deleteByUsuarioId(id);
+
 		super.excluir(id);
+
 		garantirAdministradorRemanescente(adminsAntes);
 	}
 
