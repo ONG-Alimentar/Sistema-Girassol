@@ -1,27 +1,15 @@
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
+import VolunteerActivismOutlinedIcon from '@mui/icons-material/VolunteerActivismOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { deleteVoluntarioExterno } from '../../api/voluntarios'
 import type { VoluntarioExterno } from '../../api/voluntarios'
 import { useAuth } from '../../auth/useAuth'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
 import { DetailView } from '../../components/common/DetailView'
-import type { DetailField } from '../../components/common/DetailView'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
-
-const fields: DetailField<VoluntarioExterno>[] = [
-  { field: 'nomeCompleto', label: 'Nome completo' },
-  { field: 'contato', label: 'Contato' },
-  { field: 'frequencia', label: 'Frequência' },
-  {
-    field: 'ativo',
-    label: 'Status',
-    render: (ativo) => ativo === true ? 'Ativo' : 'Inativo',
-  },
-  { field: 'atividadesDesenvolvidas', label: 'Atividades desenvolvidas' },
-  { field: 'areaAtuacao', label: 'Área de atuação' },
-]
 
 export function VoluntarioExternoDetailPage() {
   const { id } = useParams()
@@ -52,33 +40,33 @@ export function VoluntarioExternoDetailPage() {
   }
 
   return (
-    <Stack spacing={3} sx={{ width: '100%', maxWidth: 720, minWidth: 0, mx: 'auto' }}>
-      <Button variant="outlined" onClick={() => navigate('/voluntarios')} sx={{ alignSelf: 'flex-start' }}>
-        Voltar à listagem
-      </Button>
-      <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-        Detalhes do voluntário externo
-      </Typography>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, mx: 'auto', py: 1 }}>
+      <Typography component="h1" variant="h4">Detalhes do voluntário externo</Typography>
+
       <DetailView<VoluntarioExterno>
         endpoint="/api/voluntarios-externos"
         id={id}
-        fields={fields}
-        onEdit={can('VOL_EXTERNO:UPDATE')
-          ? (voluntario) => navigate(`/voluntarios/${voluntario.id}/editar`)
-          : undefined}
+        fields={[]}
         renderActions={(voluntario) => (
-          <Box>
-            {can('VOL_EXTERNO:DELETE') && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => handleDelete(voluntario)}
-                sx={{ alignSelf: 'flex-start' }}
-              >
-                Excluir
-              </Button>
-            )}
-          </Box>
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={VolunteerActivismOutlinedIcon} heading={voluntario.nomeCompleto}>
+              <DetailSectionCard title="Dados do voluntário">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="Contato">{voluntario.contato}</DetailFieldRow>
+                  <DetailFieldRow label="Frequência">{voluntario.frequencia}</DetailFieldRow>
+                  <DetailFieldRow label="Status">{voluntario.ativo === true ? 'Ativo' : 'Inativo'}</DetailFieldRow>
+                  <DetailFieldRow label="Atividades desenvolvidas">{voluntario.atividadesDesenvolvidas}</DetailFieldRow>
+                  <DetailFieldRow label="Área de atuação">{voluntario.areaAtuacao}</DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
+
+            <DetailActionsBar
+              onEdit={can('VOL_EXTERNO:UPDATE') ? () => navigate(`/voluntarios/${voluntario.id}/editar`) : undefined}
+              onDelete={can('VOL_EXTERNO:DELETE') ? () => handleDelete(voluntario) : undefined}
+              onBack={() => navigate('/voluntarios')}
+            />
+          </Stack>
         )}
       />
       <ConfirmDialog {...confirmDialogProps} />

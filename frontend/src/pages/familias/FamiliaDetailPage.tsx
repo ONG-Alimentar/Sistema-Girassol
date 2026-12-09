@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Avatar, Box, Button, Card, CardActionArea, CardContent, Container, Divider, Stack, Typography } from '@mui/material'
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import { Avatar, Card, CardActionArea, Container, Divider, Stack, Typography } from '@mui/material'
 import PersonOutlineIcon from '@mui/icons-material/PersonOutlineOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
 import { DetailView, type DetailField } from '../../components/common/DetailView'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
@@ -145,58 +143,38 @@ export function FamiliaDetailPage() {
           fields={[]}
           renderActions={(familia) => (
             <Stack spacing={2}>
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                    <Avatar sx={{ bgcolor: 'secondary.main', color: 'primary.main', width: 64, height: 64 }}>
-                      <PersonOutlineIcon sx={{ fontSize: 44 }} aria-hidden="true" />
-                    </Avatar>
-                    <Typography component="h2" variant="h5" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-                      {familia.nome}
-                    </Typography>
+              <DetailHeaderCard icon={PersonOutlineIcon} heading={familia.nome}>
+                <DetailSectionCard title="Dados pessoais">
+                  <Stack spacing={1}>
+                    {personalFieldsBeforeContact.map((f) => {
+                      const value = familia[f.field]
+                      return (
+                        <DetailFieldRow key={String(f.field)} label={f.label}>
+                          {f.render ? f.render(value, familia) : String(value ?? '—')}
+                        </DetailFieldRow>
+                      )
+                    })}
+                    {familia.telefones.map((telefone, i) => (
+                      <DetailFieldRow key={`telefone-${i}`} label="Telefone">
+                        {telefone.numero}
+                      </DetailFieldRow>
+                    ))}
+                    {familia.enderecos.map((endereco, i) => (
+                      <DetailFieldRow key={`endereco-${i}`} label="Endereço">
+                        {formatEndereco(endereco)}
+                      </DetailFieldRow>
+                    ))}
+                    {personalFieldsAfterContact.map((f) => {
+                      const value = familia[f.field]
+                      return (
+                        <DetailFieldRow key={String(f.field)} label={f.label}>
+                          {f.render ? f.render(value, familia) : String(value ?? '—')}
+                        </DetailFieldRow>
+                      )
+                    })}
                   </Stack>
-
-                  <Card variant="outlined" sx={{ mt: 3 }}>
-                    <CardContent>
-                      <Typography component="h3" variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
-                        Dados pessoais
-                      </Typography>
-                      <Stack spacing={1}>
-                        {personalFieldsBeforeContact.map((f) => {
-                          const value = familia[f.field]
-                          return (
-                            <Typography key={String(f.field)} sx={{ overflowWrap: 'anywhere' }}>
-                              <Box component="span" sx={{ fontWeight: 700 }}>{f.label}: </Box>
-                              {f.render ? f.render(value, familia) : String(value ?? '—')}
-                            </Typography>
-                          )
-                        })}
-                        {familia.telefones.map((telefone, i) => (
-                          <Typography key={`telefone-${i}`} sx={{ overflowWrap: 'anywhere' }}>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Telefone: </Box>
-                            {telefone.numero}
-                          </Typography>
-                        ))}
-                        {familia.enderecos.map((endereco, i) => (
-                          <Typography key={`endereco-${i}`} sx={{ overflowWrap: 'anywhere' }}>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Endereço: </Box>
-                            {formatEndereco(endereco)}
-                          </Typography>
-                        ))}
-                        {personalFieldsAfterContact.map((f) => {
-                          const value = familia[f.field]
-                          return (
-                            <Typography key={String(f.field)} sx={{ overflowWrap: 'anywhere' }}>
-                              <Box component="span" sx={{ fontWeight: 700 }}>{f.label}: </Box>
-                              {f.render ? f.render(value, familia) : String(value ?? '—')}
-                            </Typography>
-                          )
-                        })}
-                      </Stack>
-                    </CardContent>
-                  </Card>
-                </CardContent>
-              </Card>
+                </DetailSectionCard>
+              </DetailHeaderCard>
 
               {services.map((m) => {
                 const Icon = m.icon
@@ -219,164 +197,95 @@ export function FamiliaDetailPage() {
               })}
 
               {familia.dependentes.length > 0 && (
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography component="h3" variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
-                      Dependentes
-                    </Typography>
-                    <Stack spacing={2} divider={<Divider />}>
-                      {familia.dependentes.map((d, i) => (
-                        <Stack key={i} spacing={0.5}>
-                          <Typography sx={{ overflowWrap: 'anywhere' }}>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Nome: </Box>{d.nome ?? '—'}
-                          </Typography>
-                          <Typography>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Data de nascimento: </Box>{formatDate(d.dataNascimento)}
-                          </Typography>
-                          <Typography sx={{ overflowWrap: 'anywhere' }}>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Parentesco: </Box>{d.parentesco ?? '—'}
-                          </Typography>
-                          <Typography sx={{ overflowWrap: 'anywhere' }}>
-                            <Box component="span" sx={{ fontWeight: 700 }}>Ocupação/Escola: </Box>{d.ocupacao ?? '—'}
-                          </Typography>
-                        </Stack>
-                      ))}
-                    </Stack>
-                  </CardContent>
-                </Card>
+                <DetailSectionCard title="Dependentes" nested={false}>
+                  <Stack spacing={2} divider={<Divider />}>
+                    {familia.dependentes.map((d, i) => (
+                      <Stack key={i} spacing={0.5}>
+                        <DetailFieldRow label="Nome">{d.nome ?? '—'}</DetailFieldRow>
+                        <DetailFieldRow label="Data de nascimento">{formatDate(d.dataNascimento)}</DetailFieldRow>
+                        <DetailFieldRow label="Parentesco">{d.parentesco ?? '—'}</DetailFieldRow>
+                        <DetailFieldRow label="Ocupação/Escola">{d.ocupacao ?? '—'}</DetailFieldRow>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </DetailSectionCard>
               )}
 
               {familia.situacaoSocioeconomica && (
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography component="h3" variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
-                      Situação socioeconômica
-                    </Typography>
-                    <Stack spacing={1}>
-                      <Typography sx={{ overflowWrap: 'anywhere' }}>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Profissão: </Box>{familia.situacaoSocioeconomica.profissao ?? '—'}
-                      </Typography>
-                      <Typography sx={{ overflowWrap: 'anywhere' }}>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Escolaridade: </Box>{familia.situacaoSocioeconomica.escolaridade ?? '—'}
-                      </Typography>
-                      <Typography>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Tipo de moradia: </Box>
-                        {label(TIPO_MORADIA_LABELS, familia.situacaoSocioeconomica.tipoMoradia)}
-                      </Typography>
-                      <Typography>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Renda: </Box>
-                        {label(RENDA_LABELS, familia.situacaoSocioeconomica.renda)}
-                      </Typography>
-                      <Typography sx={{ overflowWrap: 'anywhere' }}>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Benefício(s): </Box>{familia.situacaoSocioeconomica.beneficio ?? '—'}
-                      </Typography>
-                      <Typography>
-                        <Box component="span" sx={{ fontWeight: 700 }}>Possui acesso à alimentação básica diariamente? </Box>
-                        {simNao(familia.situacaoSocioeconomica.acessoAlimentacao)}
-                      </Typography>
-                    </Stack>
-                  </CardContent>
-                </Card>
+                <DetailSectionCard title="Situação socioeconômica" nested={false}>
+                  <Stack spacing={1}>
+                    <DetailFieldRow label="Profissão">{familia.situacaoSocioeconomica.profissao ?? '—'}</DetailFieldRow>
+                    <DetailFieldRow label="Escolaridade">{familia.situacaoSocioeconomica.escolaridade ?? '—'}</DetailFieldRow>
+                    <DetailFieldRow label="Tipo de moradia">
+                      {label(TIPO_MORADIA_LABELS, familia.situacaoSocioeconomica.tipoMoradia)}
+                    </DetailFieldRow>
+                    <DetailFieldRow label="Renda">
+                      {label(RENDA_LABELS, familia.situacaoSocioeconomica.renda)}
+                    </DetailFieldRow>
+                    <DetailFieldRow label="Benefício(s)">{familia.situacaoSocioeconomica.beneficio ?? '—'}</DetailFieldRow>
+                    <DetailFieldRow label="Possui acesso à alimentação básica diariamente?">
+                      {simNao(familia.situacaoSocioeconomica.acessoAlimentacao)}
+                    </DetailFieldRow>
+                  </Stack>
+                </DetailSectionCard>
               )}
 
               {(familia.problemasSaude.length > 0 || familia.medicamentos.length > 0 || familia.substancias.length > 0) && (
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography component="h3" variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
-                      Saúde
-                    </Typography>
-                    <Stack spacing={2}>
-                      {familia.problemasSaude.length > 0 && (
-                        <Stack spacing={0.5}>
-                          <Typography sx={{ fontWeight: 700 }}>Problemas de saúde</Typography>
-                          {familia.problemasSaude.map((p, i) => (
-                            <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>
-                              {p.descricao ?? '—'} — Gravidade: {p.gravidade ?? '—'}
-                            </Typography>
-                          ))}
-                        </Stack>
-                      )}
-                      {familia.medicamentos.length > 0 && (
-                        <Stack spacing={0.5}>
-                          <Typography sx={{ fontWeight: 700 }}>Medicamentos utilizados</Typography>
-                          {familia.medicamentos.map((m, i) => (
-                            <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>
-                              {m.descricao ?? '—'} — Dosagem: {m.dosagem ?? '—'}
-                            </Typography>
-                          ))}
-                        </Stack>
-                      )}
-                      {familia.substancias.length > 0 && (
-                        <Stack spacing={0.5}>
-                          <Typography sx={{ fontWeight: 700 }}>Substâncias psicoativas</Typography>
-                          {familia.substancias.map((s, i) => (
-                            <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>{s.descricao}</Typography>
-                          ))}
-                        </Stack>
-                      )}
-                    </Stack>
-                  </CardContent>
-                </Card>
+                <DetailSectionCard title="Saúde" nested={false}>
+                  <Stack spacing={2}>
+                    {familia.problemasSaude.length > 0 && (
+                      <Stack spacing={0.5}>
+                        <Typography sx={{ fontWeight: 700 }}>Problemas de saúde</Typography>
+                        {familia.problemasSaude.map((p, i) => (
+                          <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>
+                            {p.descricao ?? '—'} — Gravidade: {p.gravidade ?? '—'}
+                          </Typography>
+                        ))}
+                      </Stack>
+                    )}
+                    {familia.medicamentos.length > 0 && (
+                      <Stack spacing={0.5}>
+                        <Typography sx={{ fontWeight: 700 }}>Medicamentos utilizados</Typography>
+                        {familia.medicamentos.map((m, i) => (
+                          <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>
+                            {m.descricao ?? '—'} — Dosagem: {m.dosagem ?? '—'}
+                          </Typography>
+                        ))}
+                      </Stack>
+                    )}
+                    {familia.substancias.length > 0 && (
+                      <Stack spacing={0.5}>
+                        <Typography sx={{ fontWeight: 700 }}>Substâncias psicoativas</Typography>
+                        {familia.substancias.map((s, i) => (
+                          <Typography key={i} sx={{ overflowWrap: 'anywhere' }}>{s.descricao}</Typography>
+                        ))}
+                      </Stack>
+                    )}
+                  </Stack>
+                </DetailSectionCard>
               )}
 
               {familia.servicosIds.length > 0 && (
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography component="h3" variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
-                      Serviços utilizados
-                    </Typography>
-                    <Stack spacing={0.5}>
-                      {familia.servicosIds.map((id) => (
-                        <Typography key={id} sx={{ overflowWrap: 'anywhere' }}>{nomeServico(id)}</Typography>
-                      ))}
-                    </Stack>
-                  </CardContent>
-                </Card>
+                <DetailSectionCard title="Serviços utilizados" nested={false}>
+                  <Stack spacing={0.5}>
+                    {familia.servicosIds.map((id) => (
+                      <Typography key={id} sx={{ overflowWrap: 'anywhere' }}>{nomeServico(id)}</Typography>
+                    ))}
+                  </Stack>
+                </DetailSectionCard>
               )}
 
               {familia.observacoes && (
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography sx={{ overflowWrap: 'anywhere' }}>
-                      <Box component="span" sx={{ fontWeight: 700 }}>Observações: </Box>{familia.observacoes}
-                    </Typography>
-                  </CardContent>
-                </Card>
+                <DetailSectionCard nested={false}>
+                  <DetailFieldRow label="Observações">{familia.observacoes}</DetailFieldRow>
+                </DetailSectionCard>
               )}
 
-              <Stack spacing={1} sx={{ pt: 1 }}>
-                <Stack direction="row" spacing={3}>
-                  {can('FAMILIA:UPDATE') && (
-                    <Button
-                      variant="text"
-                      startIcon={<EditOutlinedIcon />}
-                      onClick={() => navigate(`/familias/${familia.id}/editar`)}
-                      sx={{ fontWeight: 700 }}
-                    >
-                      Editar
-                    </Button>
-                  )}
-                  {can('FAMILIA:DELETE') && (
-                    <Button
-                      variant="text"
-                      color="error"
-                      startIcon={<DeleteOutlineIcon />}
-                      onClick={() => handleExcluir(familia)}
-                      sx={{ fontWeight: 700 }}
-                    >
-                      Excluir
-                    </Button>
-                  )}
-                </Stack>
-                <Button
-                  variant="text"
-                  startIcon={<ArrowBackOutlinedIcon />}
-                  onClick={() => navigate('/familias')}
-                  sx={{ fontWeight: 700, alignSelf: 'flex-start' }}
-                >
-                  Voltar
-                </Button>
-              </Stack>
+              <DetailActionsBar
+                onEdit={can('FAMILIA:UPDATE') ? () => navigate(`/familias/${familia.id}/editar`) : undefined}
+                onDelete={can('FAMILIA:DELETE') ? () => handleExcluir(familia) : undefined}
+                onBack={() => navigate('/familias')}
+              />
             </Stack>
           )}
         />

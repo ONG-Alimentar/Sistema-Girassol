@@ -1,44 +1,14 @@
-import { Box, Button, Chip, Stack, Typography } from '@mui/material'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Chip, Stack, Typography } from '@mui/material'
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { deleteUsuario, type UsuarioListItem } from '../../api/usuarios'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { DetailView, type DetailField } from '../../components/common/DetailView'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
+import { DetailView } from '../../components/common/DetailView'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
-
-const fields: DetailField<UsuarioListItem>[] = [
-  { field: 'nome', label: 'Nome' },
-  { field: 'email', label: 'E-mail' },
-  {
-    field: 'ativo',
-    label: 'Situação',
-    render: (_value, usuario) => (
-      <Chip
-        size="small"
-        label={usuario.ativo ? 'Ativo' : 'Inativo'}
-        color={usuario.ativo ? 'success' : 'default'}
-        variant={usuario.ativo ? 'filled' : 'outlined'}
-      />
-    ),
-  },
-  {
-    field: 'cargos',
-    label: 'Cargos',
-    render: (_value, usuario) => (
-      usuario.cargos.length === 0
-        ? '—'
-        : (
-          <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-            {usuario.cargos.map((cargo) => (
-              <Chip key={cargo.id} size="small" label={cargo.nome} variant="outlined" />
-            ))}
-          </Stack>
-        )
-    ),
-  },
-]
 
 export function UsuarioDetailPage() {
   const { id } = useParams()
@@ -69,26 +39,48 @@ export function UsuarioDetailPage() {
   }
 
   return (
-    <Stack spacing={3} sx={{ width: '100%', maxWidth: 720, minWidth: 0 }}>
-      <Button variant="outlined" component={Link} to="/admin/usuarios" sx={{ alignSelf: 'flex-start' }}>
-        Voltar à listagem
-      </Button>
-      <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-        Detalhes do usuário
-      </Typography>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, py: 1 }}>
+      <Typography component="h1" variant="h4">Detalhes do usuário</Typography>
+
       <DetailView<UsuarioListItem>
         endpoint="/api/usuarios"
         id={id}
-        fields={fields}
-        onEdit={can('USUARIO:UPDATE') ? (usuario) => navigate(`/admin/usuarios/${usuario.id}/editar`) : undefined}
+        fields={[]}
         renderActions={(usuario) => (
-          <Box>
-            {can('USUARIO:DELETE') && (
-              <Button variant="outlined" color="error" onClick={() => handleExcluir(usuario)} sx={{ alignSelf: 'flex-start' }}>
-                Excluir
-              </Button>
-            )}
-          </Box>
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={ManageAccountsOutlinedIcon} heading={usuario.nome}>
+              <DetailSectionCard title="Dados do usuário">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="E-mail">{usuario.email}</DetailFieldRow>
+                  <DetailFieldRow label="Situação">
+                    <Chip
+                      size="small"
+                      label={usuario.ativo ? 'Ativo' : 'Inativo'}
+                      color={usuario.ativo ? 'success' : 'default'}
+                      variant={usuario.ativo ? 'filled' : 'outlined'}
+                    />
+                  </DetailFieldRow>
+                  <DetailFieldRow label="Cargos">
+                    {usuario.cargos.length === 0 ? (
+                      '—'
+                    ) : (
+                      <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+                        {usuario.cargos.map((cargo) => (
+                          <Chip key={cargo.id} size="small" label={cargo.nome} variant="outlined" />
+                        ))}
+                      </Stack>
+                    )}
+                  </DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
+
+            <DetailActionsBar
+              onEdit={can('USUARIO:UPDATE') ? () => navigate(`/admin/usuarios/${usuario.id}/editar`) : undefined}
+              onDelete={can('USUARIO:DELETE') ? () => handleExcluir(usuario) : undefined}
+              onBack={() => navigate('/admin/usuarios')}
+            />
+          </Stack>
         )}
       />
 
