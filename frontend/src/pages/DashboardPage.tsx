@@ -20,41 +20,44 @@ export function DashboardPage() {
         {user?.nome ?? user?.email} — escolha um atalho para começar.
       </Typography>
 
-      <Box
-        sx={{
-          display: 'grid',
-          gap: 2,
-          gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-        }}
-      >
-        {shortcuts.map((m) => {
-          const Icon = m.icon
-          return (
-            <Card key={m.path}>
-              <CardActionArea
-                onClick={() => navigate(`/${m.path}`)}
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 1,
-                  p: 2,
-                  minHeight: 120,
-                }}
-              >
-                <Icon sx={{ fontSize: 40, color: 'primary.main' }} />
-                <Typography
-                  variant="subtitle1"
-                  component="h2"
-                  sx={{ fontWeight: 700, textAlign: 'center' }}
-                >
-                  {m.label}
-                </Typography>
-              </CardActionArea>
-            </Card>
-          )
-        })}
-      </Box>
+        <Box
+            sx={{
+                display: 'grid',
+                gap: 2,
+                gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+            }}
+        >
+            {shortcuts.map((m) => {
+                const Icon = m.icon
+                return (
+                    <Card key={m.path} sx={{ display: 'flex' }}>
+                        <CardActionArea
+                            onClick={() => navigate(`/${m.path}`)}
+                            sx={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 1,
+                                p: 2,
+                                minHeight: 120,
+                                height: '100%',
+                                width: '100%',
+                            }}
+                        >
+                            <Icon sx={{ fontSize: 40, color: 'primary.main' }} />
+                            <Typography
+                                variant="subtitle1"
+                                component="h2"
+                                sx={{ fontWeight: 700, textAlign: 'center', lineHeight: 1.2 }}
+                            >
+                                {m.label}
+                            </Typography>
+                        </CardActionArea>
+                    </Card>
+                )
+            })}
+        </Box>
     </Box>
   )
 }
