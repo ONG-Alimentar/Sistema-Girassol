@@ -1,5 +1,12 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
+type UnauthorizedHandler = () => void
+let onUnauthorized: UnauthorizedHandler | null = null
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  onUnauthorized = handler
+}
+
 export class ApiError extends Error {
   readonly status?: number
   readonly body?: unknown
@@ -27,8 +34,8 @@ async function parseBody(response: Response): Promise<unknown> {
 }
 
 export async function apiFetch<T = unknown>(
-  path: string,
-  options: ApiFetchOptions = {},
+    path: string,
+    options: ApiFetchOptions = {},
 ): Promise<T> {
   const {
     body,
@@ -38,10 +45,10 @@ export async function apiFetch<T = unknown>(
   } = options
 
   const isJsonBody =
-    body !== undefined &&
-    body !== null &&
-    typeof body !== 'string' &&
-    !(body instanceof FormData)
+      body !== undefined &&
+      body !== null &&
+      typeof body !== 'string' &&
+      !(body instanceof FormData)
 
   const response = await fetch(`${API_URL}${path}`, {
     credentials: 'include',
@@ -51,19 +58,27 @@ export async function apiFetch<T = unknown>(
       ...headers,
     },
     ...(body !== undefined
-      ? { body: isJsonBody ? JSON.stringify(body) : (body as BodyInit) }
-      : {}),
+        ? { body: isJsonBody ? JSON.stringify(body) : (body as BodyInit) }
+        : {}),
     ...rest,
   })
 
   if (!response.ok) {
+    if (
+        response.status === 401 &&
+        !path.startsWith('/api/auth/login') &&
+        !path.startsWith('/api/auth/me')
+    ) {
+      onUnauthorized?.()
+    }
+
     const errorBody = await parseBody(response).catch(() => null)
     let message = `Requisição falhou (${response.status})`
     if (
-      errorBody &&
-      typeof errorBody === 'object' &&
-      'message' in errorBody &&
-      typeof errorBody.message === 'string'
+        errorBody &&
+        typeof errorBody === 'object' &&
+        'message' in errorBody &&
+        typeof errorBody.message === 'string'
     ) {
       message = errorBody.message
     }
