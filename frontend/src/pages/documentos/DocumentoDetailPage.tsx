@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Stack, Typography } from '@mui/material';
 
 import DownloadIcon from '@mui/icons-material/Download';
-import DeleteIcon from '@mui/icons-material/Delete';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -14,10 +14,8 @@ import {
 
 import { ApiError } from '../../api/client';
 
-import {
-  DetailView,
-  type DetailField,
-} from '../../components/common/DetailView';
+import { DetailView } from '../../components/common/DetailView';
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout';
 
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 
@@ -36,27 +34,6 @@ function formatDate(value: unknown): string {
     ? parts.reverse().join('/')
     : value;
 }
-
-const fields: DetailField<DocumentoResponse>[] = [
-  {
-    field: 'nome',
-    label: 'Nome do documento',
-  },
-  {
-    field: 'descricao',
-    label: 'Descrição',
-    render: (value) => String(value || '—'),
-  },
-  {
-    field: 'dataUpload',
-    label: 'Data de adição',
-    render: formatDate,
-  },
-  {
-    field: 'nomeArquivo',
-    label: 'Arquivo',
-  },
-];
 
 export function DocumentoDetailPage() {
   const { id } = useParams();
@@ -141,59 +118,49 @@ export function DocumentoDetailPage() {
   }
 
   return (
-    <Stack spacing={3} sx={{ width: '100%', maxWidth: 720, minWidth: 0 }}>
-        <Button
-          variant="outlined"
-          onClick={() => navigate('/documentacao')}
-          sx={{ alignSelf: 'flex-start' }}
-        >
-          Voltar à listagem
-        </Button>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, py: 1 }}>
+      <Typography component="h1" variant="h4">
+        Detalhes do documento
+      </Typography>
 
-        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-          Detalhes do documento
-        </Typography>
+      <DetailView<DocumentoResponse>
+        endpoint="/api/documentos"
+        id={id}
+        fields={[]}
+        renderActions={(documento) => (
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={DescriptionOutlinedIcon} heading={documento.nome}>
+              <DetailSectionCard title="Dados do documento">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="Descrição">{documento.descricao || '—'}</DetailFieldRow>
+                  <DetailFieldRow label="Data de adição">{formatDate(documento.dataUpload)}</DetailFieldRow>
+                  <DetailFieldRow label="Arquivo">{documento.nomeArquivo}</DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
 
-        <DetailView<DocumentoResponse>
-          endpoint="/api/documentos"
-          id={id}
-          fields={fields}
-          onEdit={
-            can('DOCUMENTACAO:UPDATE') && !deleting
-              ? (documento) =>
-                navigate(`/documentacao/${documento.id}/editar`)
-              : undefined
-          }
-          renderActions={(documento) => (
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-            >
-              {can('DOCUMENTACAO:READ') && (
-                <Button
-                  variant="contained"
-                  startIcon={<DownloadIcon />}
-                  disabled={downloading || deleting}
-                  onClick={() => handleDownload(documento)}
-                >
-                  {downloading ? 'Baixando...' : 'Baixar'}
-                </Button>
-              )}
-
-              {can('DOCUMENTACAO:DELETE') && (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  startIcon={<DeleteIcon />}
-                  disabled={deleting || downloading}
-                  onClick={() => handleExcluir(documento)}
-                >
-                  {deleting ? 'Excluindo...' : 'Excluir'}
-                </Button>
-              )}
-            </Stack>
-          )}
-        />
+            <DetailActionsBar
+              onEdit={can('DOCUMENTACAO:UPDATE') && !deleting ? () => navigate(`/documentacao/${documento.id}/editar`) : undefined}
+              onDelete={can('DOCUMENTACAO:DELETE') ? () => handleExcluir(documento) : undefined}
+              deleteLabel={deleting ? 'Excluindo...' : 'Excluir'}
+              onBack={() => navigate('/documentacao')}
+              extra={
+                can('DOCUMENTACAO:READ') && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<DownloadIcon />}
+                    disabled={downloading || deleting}
+                    onClick={() => handleDownload(documento)}
+                    sx={{ alignSelf: 'flex-start' }}
+                  >
+                    {downloading ? 'Baixando...' : 'Baixar'}
+                  </Button>
+                )
+              }
+            />
+          </Stack>
+        )}
+      />
       <ConfirmDialog {...confirmDialogProps} />
     </Stack>
   );

@@ -1,10 +1,12 @@
-import { Box, Button, Container, List, ListItem, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
+import ShoppingBasketOutlinedIcon from '@mui/icons-material/ShoppingBasketOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { deleteCesta, type Cesta, type ItemCesta } from '../../api/cestas'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { DetailView, type DetailField } from '../../components/common/DetailView'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
+import { DetailView } from '../../components/common/DetailView'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
@@ -16,31 +18,22 @@ function formatDate(value: unknown): string {
   return parts.length === 3 ? parts.reverse().join('/') : value
 }
 
-function renderItens(value: unknown): ReactNode {
-  const itens = (value as ItemCesta[]) ?? []
+function renderItens(itens: ItemCesta[]): ReactNode {
   if (itens.length === 0) return '—'
   return (
-    <List dense disablePadding>
+    <Stack spacing={0.5}>
       {itens.map((item, index) => (
-        <ListItem key={item.id ?? index} disableGutters sx={{ py: 0.25 }}>
-          <Typography variant="body1">
-            {item.descricao} — <strong>{item.quantidade}</strong>
-          </Typography>
-        </ListItem>
+        <Typography key={item.id ?? index} sx={{ overflowWrap: 'anywhere' }}>
+          {item.descricao} — <Typography component="span" sx={{ fontWeight: 700 }}>{item.quantidade}</Typography>
+        </Typography>
       ))}
-    </List>
+    </Stack>
   )
 }
 
-const fields: DetailField<Cesta>[] = [
-  { field: 'familiaNome', label: 'Família' },
-  { field: 'data', label: 'Data', render: formatDate },
-  { field: 'itens', label: 'Itens', render: renderItens },
-]
-
 /**
- * Detalhe de uma doação de cesta (#6): dados read-only via `DetailView` (#24) e
- * ações Editar/Excluir com RBAC e o feedback da #27.
+ * Detalhe de uma doação de cesta (#6): dados read-only no padrão da tela de
+ * detalhes da família (#117) e ações Editar/Excluir com RBAC e o feedback da #27.
  */
 export function CestaDetailPage() {
   const { id } = useParams()
@@ -71,31 +64,34 @@ export function CestaDetailPage() {
   }
 
   return (
-    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
-      <Stack spacing={3}>
-        <Button variant="outlined" onClick={() => navigate('/cestas')} sx={{ alignSelf: 'flex-start' }}>
-          Voltar à listagem
-        </Button>
-        <Typography component="h1" variant="h4">Detalhes da doação</Typography>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, mx: 'auto', py: 1 }}>
+      <Typography component="h1" variant="h4">Detalhes da doação</Typography>
 
-        <DetailView<Cesta>
-          endpoint="/api/cestas"
-          id={id}
-          fields={fields}
-          onEdit={can('CESTA:UPDATE') ? (cesta) => navigate(`/cestas/${cesta.id}/editar`) : undefined}
-          renderActions={(cesta) => (
-            <Box>
-              {can('CESTA:DELETE') && (
-                <Button variant="outlined" color="error" onClick={() => handleExcluir(cesta)} sx={{ alignSelf: 'flex-start' }}>
-                  Excluir
-                </Button>
-              )}
-            </Box>
-          )}
-        />
-      </Stack>
+      <DetailView<Cesta>
+        endpoint="/api/cestas"
+        id={id}
+        fields={[]}
+        renderActions={(cesta) => (
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={ShoppingBasketOutlinedIcon} heading={cesta.familiaNome}>
+              <DetailSectionCard title="Dados da doação">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="Data">{formatDate(cesta.data)}</DetailFieldRow>
+                  <DetailFieldRow label="Itens">{renderItens(cesta.itens ?? [])}</DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
+
+            <DetailActionsBar
+              onEdit={can('CESTA:UPDATE') ? () => navigate(`/cestas/${cesta.id}/editar`) : undefined}
+              onDelete={can('CESTA:DELETE') ? () => handleExcluir(cesta) : undefined}
+              onBack={() => navigate('/cestas')}
+            />
+          </Stack>
+        )}
+      />
 
       <ConfirmDialog {...confirmDialogProps} />
-    </Container>
+    </Stack>
   )
 }

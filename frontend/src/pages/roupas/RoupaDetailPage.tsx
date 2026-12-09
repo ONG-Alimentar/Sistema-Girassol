@@ -1,10 +1,12 @@
-import { Box, Button, Container, List, ListItem, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
+import CheckroomOutlinedIcon from '@mui/icons-material/CheckroomOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { deleteRoupa, type PecaRoupa, type Roupa } from '../../api/roupas'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { DetailView, type DetailField } from '../../components/common/DetailView'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
+import { DetailView } from '../../components/common/DetailView'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
@@ -20,39 +22,29 @@ function formatDate(value: unknown): string {
   return parts.length === 3 ? parts.reverse().join('/') : value
 }
 
-function renderPecas(value: unknown): ReactNode {
-  const pecas = (value as PecaRoupa[]) ?? []
+function renderPecas(pecas: PecaRoupa[]): ReactNode {
   if (pecas.length === 0) return 'Sem peças detalhadas'
   return (
-    <List dense disablePadding>
+    <Stack spacing={0.5}>
       {pecas.map((peca, index) => {
         const detalhes = [peca.tamanho, peca.genero ? GENERO_LABELS[peca.genero] : null]
           .filter(Boolean)
           .join(' — ')
         return (
-          <ListItem key={peca.id ?? index} disableGutters sx={{ py: 0.25 }}>
-            <Typography variant="body1">
-              {peca.descricao}
-              {detalhes ? ` — ${detalhes}` : ''}
-            </Typography>
-          </ListItem>
+          <Typography key={peca.id ?? index} sx={{ overflowWrap: 'anywhere' }}>
+            {peca.descricao}
+            {detalhes ? ` — ${detalhes}` : ''}
+          </Typography>
         )
       })}
-    </List>
+    </Stack>
   )
 }
 
-const fields: DetailField<Roupa>[] = [
-  { field: 'familiaNome', label: 'Família' },
-  { field: 'data', label: 'Data', render: formatDate },
-  { field: 'quantidade', label: 'Quantidade de peças' },
-  { field: 'pecas', label: 'Peças', render: renderPecas },
-]
-
 /**
- * Detalhe de uma doação de roupa (#7): dados read-only via `DetailView` (#24) e
- * ação Excluir com RBAC e o feedback da #27. Sem ação Editar — não há
- * `ROUPA:UPDATE` no RBAC atual.
+ * Detalhe de uma doação de roupa (#7): dados read-only no padrão da tela de
+ * detalhes da família (#117) e ação Excluir com RBAC e o feedback da #27. Sem
+ * ação Editar — não há `ROUPA:UPDATE` no RBAC atual.
  */
 export function RoupaDetailPage() {
   const { id } = useParams()
@@ -83,30 +75,34 @@ export function RoupaDetailPage() {
   }
 
   return (
-    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
-      <Stack spacing={3}>
-        <Button variant="outlined" onClick={() => navigate('/roupas')} sx={{ alignSelf: 'flex-start' }}>
-          Voltar à listagem
-        </Button>
-        <Typography component="h1" variant="h4">Detalhes da doação</Typography>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, mx: 'auto', py: 1 }}>
+      <Typography component="h1" variant="h4">Detalhes da doação</Typography>
 
-        <DetailView<Roupa>
-          endpoint="/api/roupas"
-          id={id}
-          fields={fields}
-          renderActions={(roupa) => (
-            <Box>
-              {can('ROUPA:DELETE') && (
-                <Button variant="outlined" color="error" onClick={() => handleExcluir(roupa)} sx={{ alignSelf: 'flex-start' }}>
-                  Excluir
-                </Button>
-              )}
-            </Box>
-          )}
-        />
-      </Stack>
+      <DetailView<Roupa>
+        endpoint="/api/roupas"
+        id={id}
+        fields={[]}
+        renderActions={(roupa) => (
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={CheckroomOutlinedIcon} heading={roupa.familiaNome}>
+              <DetailSectionCard title="Dados da doação">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="Data">{formatDate(roupa.data)}</DetailFieldRow>
+                  <DetailFieldRow label="Quantidade de peças">{roupa.quantidade}</DetailFieldRow>
+                  <DetailFieldRow label="Peças">{renderPecas(roupa.pecas ?? [])}</DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
+
+            <DetailActionsBar
+              onDelete={can('ROUPA:DELETE') ? () => handleExcluir(roupa) : undefined}
+              onBack={() => navigate('/roupas')}
+            />
+          </Stack>
+        )}
+      />
 
       <ConfirmDialog {...confirmDialogProps} />
-    </Container>
+    </Stack>
   )
 }

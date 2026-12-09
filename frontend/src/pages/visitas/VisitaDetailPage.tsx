@@ -1,25 +1,15 @@
 import { useState } from 'react'
-import { Box, Button, Container, Paper, Stack, Typography } from '@mui/material'
+import { Box, Stack, Typography } from '@mui/material'
+import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { deleteVisita, formatVisitaDate, SITUACOES, TURNOS, type Visita } from '../../api/visitas'
 import { useAuth } from '../../auth/useAuth'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { DetailView, type DetailField } from '../../components/common/DetailView'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
+import { DetailView } from '../../components/common/DetailView'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
-
-const fields: DetailField<Visita>[] = [
-  { field: 'nome', label: 'Nome completo' },
-  { field: 'data', label: 'Data', render: (_, visita) => formatVisitaDate(visita.data) },
-  { field: 'idade', label: 'Idade' },
-  { field: 'turno', label: 'Turno', render: (_, visita) => TURNOS.find((o) => o.value === visita.turno)?.label ?? '—' },
-  { field: 'contato', label: 'Contato' },
-  { field: 'situacao', label: 'Situação', render: (_, visita) => SITUACOES.find((o) => o.value === visita.situacao)?.label ?? '—' },
-  { field: 'motivoDaProcura', label: 'Motivo da procura' },
-  { field: 'pedidoAtendido', label: 'Pedido atendido?', render: (_, visita) => visita.pedidoAtendido === null ? 'Não informado' : visita.pedidoAtendido ? 'Sim' : 'Não' },
-  { field: 'observacoes', label: 'Observações', render: (_, visita) => <Box component="span" sx={{ display: 'block', whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1, p: 2 }}>{visita.observacoes || '—'}</Box> },
-]
 
 export function VisitaDetailPage() {
   const { id } = useParams()
@@ -50,20 +40,44 @@ export function VisitaDetailPage() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: 1 }}>
-      <Stack spacing={3}>
-        <Button variant="outlined" onClick={() => navigate('/visitas/listagem')} sx={{ alignSelf: 'flex-start' }}>Voltar à listagem</Button>
-        <Typography component="h1" variant="h4">Detalhes da visita</Typography>
-        <Paper sx={{ p: 2 }}>
-          <Typography component="h2" variant="h6" sx={{ mb: 2 }}>Dados pessoais</Typography>
-          <DetailView<Visita> endpoint="/api/visitas" id={id} fields={fields}
-            renderActions={(visita) => can('VISITA:DELETE') && (
-              <Button variant="outlined" color="error" disabled={excluindo} onClick={() => void handleExcluir(visita)} sx={{ alignSelf: 'flex-start' }}>Excluir</Button>
-            )}
-          />
-        </Paper>
-      </Stack>
+    <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, mx: 'auto', py: 1 }}>
+      <Typography component="h1" variant="h4">Detalhes da visita</Typography>
+
+      <DetailView<Visita>
+        endpoint="/api/visitas"
+        id={id}
+        fields={[]}
+        renderActions={(visita) => (
+          <Stack spacing={2}>
+            <DetailHeaderCard icon={EventNoteOutlinedIcon} heading={visita.nome || 'Visitante'}>
+              <DetailSectionCard title="Dados da visita">
+                <Stack spacing={1}>
+                  <DetailFieldRow label="Data">{formatVisitaDate(visita.data)}</DetailFieldRow>
+                  <DetailFieldRow label="Idade">{visita.idade}</DetailFieldRow>
+                  <DetailFieldRow label="Turno">{TURNOS.find((o) => o.value === visita.turno)?.label ?? '—'}</DetailFieldRow>
+                  <DetailFieldRow label="Contato">{visita.contato}</DetailFieldRow>
+                  <DetailFieldRow label="Situação">{SITUACOES.find((o) => o.value === visita.situacao)?.label ?? '—'}</DetailFieldRow>
+                  <DetailFieldRow label="Motivo da procura">{visita.motivoDaProcura}</DetailFieldRow>
+                  <DetailFieldRow label="Pedido atendido?">
+                    {visita.pedidoAtendido === null ? 'Não informado' : visita.pedidoAtendido ? 'Sim' : 'Não'}
+                  </DetailFieldRow>
+                  <DetailFieldRow label="Observações">
+                    <Box component="span" sx={{ display: 'block', whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1, p: 2 }}>
+                      {visita.observacoes || '—'}
+                    </Box>
+                  </DetailFieldRow>
+                </Stack>
+              </DetailSectionCard>
+            </DetailHeaderCard>
+
+            <DetailActionsBar
+              onDelete={can('VISITA:DELETE') ? () => void handleExcluir(visita) : undefined}
+              onBack={() => navigate('/visitas/listagem')}
+            />
+          </Stack>
+        )}
+      />
       <ConfirmDialog {...confirmDialogProps} />
-    </Container>
+    </Stack>
   )
 }

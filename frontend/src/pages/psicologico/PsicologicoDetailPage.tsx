@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import {
-    Box,
     Button,
-    Container,
-    Divider,
     IconButton,
     List,
     ListItem,
@@ -14,6 +11,7 @@ import {
 } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
+import PsychologyOutlinedIcon from '@mui/icons-material/PsychologyOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { Modalidade } from '../../api/atendimentosJuridicos'
@@ -25,7 +23,8 @@ import {
     type AtendimentoPsicologico,
 } from '../../api/atendimentosPsicologicos'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { DetailView, type DetailField } from '../../components/common/DetailView'
+import { DetailActionsBar, DetailFieldRow, DetailHeaderCard, DetailSectionCard } from '../../components/common/DetailLayout'
+import { DetailView } from '../../components/common/DetailView'
 import { TextInput } from '../../components/fields'
 import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
@@ -42,24 +41,6 @@ function formatDateTime(value: unknown): string {
     const timePart = value.length >= 16 ? ` às ${value.slice(11, 16)}` : ''
     return `${datePart}${timePart}`
 }
-
-const fields: DetailField<AtendimentoPsicologico>[] = [
-    { field: 'familiaNome', label: 'Família' },
-    { field: 'dependenteNome', label: 'Dependente atendido', render: (v) => (v as string) || '—' },
-    { field: 'profissionalNome', label: 'Profissional' },
-    { field: 'dataHora', label: 'Data e hora', render: formatDateTime },
-    { field: 'dataHoraRetorno', label: 'Retorno previsto', render: formatDateTime },
-    {
-        field: 'modalidade',
-        label: 'Modalidade',
-        render: (v) => (v ? MODALIDADE_LABELS[v as Modalidade] ?? String(v) : '—'),
-    },
-    { field: 'descricaoDoCaso', label: 'Descrição do caso', render: (v) => (v as string) || '—' },
-    { field: 'condicoesInvestigadas', label: 'Condições investigadas', render: (v) => (v as string) || '—' },
-    { field: 'diagnosticosPrevios', label: 'Diagnósticos prévios', render: (v) => (v as string) || '—' },
-    { field: 'historicoSubstancias', label: 'Histórico de substâncias', render: (v) => (v as string) || '—' },
-    { field: 'internacao', label: 'Internação', render: (v) => (v as string) || '—' },
-]
 
 export function PsicologicoDetailPage() {
     const { id } = useParams()
@@ -140,57 +121,50 @@ export function PsicologicoDetailPage() {
     }
 
     return (
-        <Container component="main" maxWidth="md" sx={{ py: 1 }}>
-            <Stack spacing={3}>
-                <Button variant="outlined" onClick={() => navigate('/psicologico')} sx={{ alignSelf: 'flex-start' }}>
-                    Voltar à listagem
-                </Button>
+        <Stack spacing={2} sx={{ width: '100%', maxWidth: 600, minWidth: 0, mx: 'auto', py: 1 }}>
+            <Typography component="h1" variant="h4">
+                Detalhes do atendimento psicológico
+            </Typography>
 
-                <Typography component="h1" variant="h4">
-                    Detalhes do atendimento psicológico
-                </Typography>
+            <DetailView<AtendimentoPsicologico>
+                key={refreshKey}
+                endpoint="/api/atendimentos-psicologicos"
+                id={id}
+                fields={[]}
+                renderActions={(item) => (
+                    <Stack spacing={2}>
+                        <DetailHeaderCard icon={PsychologyOutlinedIcon} heading={item.familiaNome}>
+                            <DetailSectionCard title="Dados do atendimento">
+                                <Stack spacing={1}>
+                                    <DetailFieldRow label="Dependente atendido">{item.dependenteNome || '—'}</DetailFieldRow>
+                                    <DetailFieldRow label="Profissional">{item.profissionalNome}</DetailFieldRow>
+                                    <DetailFieldRow label="Data e hora">{formatDateTime(item.dataHora)}</DetailFieldRow>
+                                    <DetailFieldRow label="Retorno previsto">{formatDateTime(item.dataHoraRetorno)}</DetailFieldRow>
+                                    <DetailFieldRow label="Modalidade">
+                                        {item.modalidade ? MODALIDADE_LABELS[item.modalidade] ?? item.modalidade : '—'}
+                                    </DetailFieldRow>
+                                    <DetailFieldRow label="Descrição do caso">{item.descricaoDoCaso || '—'}</DetailFieldRow>
+                                    <DetailFieldRow label="Condições investigadas">{item.condicoesInvestigadas || '—'}</DetailFieldRow>
+                                    <DetailFieldRow label="Diagnósticos prévios">{item.diagnosticosPrevios || '—'}</DetailFieldRow>
+                                    <DetailFieldRow label="Histórico de substâncias">{item.historicoSubstancias || '—'}</DetailFieldRow>
+                                    <DetailFieldRow label="Internação">{item.internacao || '—'}</DetailFieldRow>
+                                </Stack>
+                            </DetailSectionCard>
+                        </DetailHeaderCard>
 
-                <DetailView<AtendimentoPsicologico>
-                    key={refreshKey}
-                    endpoint="/api/atendimentos-psicologicos"
-                    id={id}
-                    fields={fields}
-                    onEdit={
-                        can('PSICOLOGICO:UPDATE') ? (item) => navigate(`/psicologico/${item.id}/editar`) : undefined
-                    }
-                    renderActions={(item) => (
-                        <Stack spacing={3} sx={{ width: '100%' }}>
-                            {can('PSICOLOGICO:DELETE') && (
-                                <Box>
+                        <DetailSectionCard title={`Documentos apresentados (${item.documentos.length})`} nested={false}>
+                            <Stack spacing={2}>
+                                {can('PSICOLOGICO:UPDATE') && !mostrandoFormDoc && (
                                     <Button
                                         variant="outlined"
-                                        color="error"
-                                        onClick={() => handleExcluir(item)}
+                                        size="small"
+                                        startIcon={<AddIcon />}
+                                        onClick={() => setMostrandoFormDoc(true)}
                                         sx={{ alignSelf: 'flex-start' }}
                                     >
-                                        Excluir
+                                        Anexar documento
                                     </Button>
-                                </Box>
-                            )}
-
-                            <Divider />
-
-                            <Stack spacing={2}>
-                                <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <Typography component="h2" variant="h6">
-                                        Documentos apresentados ({item.documentos.length})
-                                    </Typography>
-                                    {can('PSICOLOGICO:UPDATE') && !mostrandoFormDoc && (
-                                        <Button
-                                            variant="outlined"
-                                            size="small"
-                                            startIcon={<AddIcon />}
-                                            onClick={() => setMostrandoFormDoc(true)}
-                                        >
-                                            Anexar documento
-                                        </Button>
-                                    )}
-                                </Stack>
+                                )}
 
                                 {mostrandoFormDoc && (
                                     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -271,12 +245,18 @@ export function PsicologicoDetailPage() {
                                     </List>
                                 )}
                             </Stack>
-                        </Stack>
-                    )}
-                />
-            </Stack>
+                        </DetailSectionCard>
+
+                        <DetailActionsBar
+                            onEdit={can('PSICOLOGICO:UPDATE') ? () => navigate(`/psicologico/${item.id}/editar`) : undefined}
+                            onDelete={can('PSICOLOGICO:DELETE') ? () => handleExcluir(item) : undefined}
+                            onBack={() => navigate('/psicologico')}
+                        />
+                    </Stack>
+                )}
+            />
 
             <ConfirmDialog {...confirmDialogProps} />
-        </Container>
+        </Stack>
     )
 }
