@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
+import br.org.ongalimentar.girassol.common.error.ResourceNotFoundException;
 
 import br.org.ongalimentar.girassol.atendimento.AtendimentoJuridicoRepository;
 import br.org.ongalimentar.girassol.atendimento.AtendimentoPsicologicoRepository;
@@ -31,18 +32,18 @@ public class UsuarioService extends CrudService<Usuario, Long> {
 	private final SenhaResetTokenRepository senhaResetTokenRepository;
 
 	public UsuarioService(
-        UsuarioRepository repository,
-        AtendimentoJuridicoRepository atendimentoJuridicoRepository,
-        AtendimentoPsicologicoRepository atendimentoPsicologicoRepository,
-        VisitaRepository visitaRepository,
-        SenhaResetTokenRepository senhaResetTokenRepository) {
+			UsuarioRepository repository,
+			AtendimentoJuridicoRepository atendimentoJuridicoRepository,
+			AtendimentoPsicologicoRepository atendimentoPsicologicoRepository,
+			VisitaRepository visitaRepository,
+			SenhaResetTokenRepository senhaResetTokenRepository) {
 
-    super(repository, "Usuário");
-    this.repository = repository;
-    this.atendimentoJuridicoRepository = atendimentoJuridicoRepository;
-    this.atendimentoPsicologicoRepository = atendimentoPsicologicoRepository;
-    this.visitaRepository = visitaRepository;
-    this.senhaResetTokenRepository = senhaResetTokenRepository;
+		super(repository, "Usuário");
+		this.repository = repository;
+		this.atendimentoJuridicoRepository = atendimentoJuridicoRepository;
+		this.atendimentoPsicologicoRepository = atendimentoPsicologicoRepository;
+		this.visitaRepository = visitaRepository;
+		this.senhaResetTokenRepository = senhaResetTokenRepository;
 	}
 
 	@Override
@@ -87,17 +88,18 @@ public class UsuarioService extends CrudService<Usuario, Long> {
 	@Transactional
 	@PreAuthorize("hasAuthority('USUARIO:DELETE')")
 	public void excluir(Long id) {
-		// Confirma que o usuário existe.
-		super.buscar(id);
+		if (!repository.existsById(id)) {
+			throw new ResourceNotFoundException("Usuário não encontrado(a): " + id);
+		}
 
-		if (atendimentoJuridicoRepository.existsByProfissional_Id(id)
-				|| atendimentoPsicologicoRepository.existsByProfissional_Id(id)
-				|| visitaRepository.existsByCriadoPor_Id(id)) {
-
-			throw new ResponseStatusException(
-					HttpStatus.CONFLICT,
-					"Não é possível excluir este usuário porque existem atendimentos ou visitas vinculados. "
-							+ "Desative o usuário para preservar o histórico.");
+		if (atendimentoJuridicoRepository.existsByProfissional_Id(id)) {
+			throw vinculoImpedeExclusao("atendimentos jurídicos");
+		}
+		if (atendimentoPsicologicoRepository.existsByProfissional_Id(id)) {
+			throw vinculoImpedeExclusao("atendimentos psicológicos");
+		}
+		if (visitaRepository.existsByCriadoPor_Id(id)) {
+			throw vinculoImpedeExclusao("visitas");
 		}
 
 		long adminsAntes = repository.countAtivosComPermissao(PERMISSAO_ADMIN);
@@ -107,6 +109,13 @@ public class UsuarioService extends CrudService<Usuario, Long> {
 		super.excluir(id);
 
 		garantirAdministradorRemanescente(adminsAntes);
+	}
+
+	private ResponseStatusException vinculoImpedeExclusao(String tipoDeVinculo) {
+		return new ResponseStatusException(
+				HttpStatus.CONFLICT,
+				"Não é possível excluir este usuário porque existem " + tipoDeVinculo + " vinculados. "
+						+ "Desative o usuário para preservar o histórico.");
 	}
 
 	private void garantirAdministradorRemanescente(long adminsAntes) {

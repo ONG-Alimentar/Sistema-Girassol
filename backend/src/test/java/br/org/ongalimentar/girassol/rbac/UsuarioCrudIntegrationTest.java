@@ -23,6 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,17 +74,30 @@ class UsuarioCrudIntegrationTest {
 
 	@BeforeEach
 	void setup() {
+		limparVinculosEUsuarios();
+		cargoRepository.deleteAll();
+		permissaoRepository.deleteAll();
+
+		cargoId = cargoRepository.save(new Cargo("GERENTE")).getId();
+		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+	}
+
+	// Alguns testes exercitam exclusões bloqueadas por vínculo (atendimento/visita) e por
+	// isso deixam usuário e vínculo intactos propositalmente; sem esta limpeza após cada
+	// teste, esses registros vazam para outras classes de teste que reutilizam o mesmo
+	// Postgres de Testcontainers e falham ao tentar excluir usuários ainda referenciados.
+	@AfterEach
+	void limpar() {
+		limparVinculosEUsuarios();
+	}
+
+	private void limparVinculosEUsuarios() {
 		atendimentoJuridicoRepository.deleteAll();
 		atendimentoPsicologicoRepository.deleteAll();
 		visitaRepository.deleteAll();
 		senhaResetTokenRepository.deleteAll();
 
 		usuarioRepository.deleteAll();
-		cargoRepository.deleteAll();
-		permissaoRepository.deleteAll();
-
-		cargoId = cargoRepository.save(new Cargo("GERENTE")).getId();
-		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 	}
 
 	/** Cria um usuário administrador ativo (cargo com USUARIO:UPDATE) e devolve seu id. */
@@ -102,12 +116,12 @@ class UsuarioCrudIntegrationTest {
 	}
 
 	private Usuario criarUsuario(String nome, String email) {
-    Usuario usuario = new Usuario(
-            nome,
-            email,
-            passwordEncoder.encode("segredo123"));
+		Usuario usuario = new Usuario(
+				nome,
+				email,
+				passwordEncoder.encode("segredo123"));
 
-    return usuarioRepository.save(usuario);
+		return usuarioRepository.save(usuario);
 	}
 
 	private Familia criarFamilia() {
