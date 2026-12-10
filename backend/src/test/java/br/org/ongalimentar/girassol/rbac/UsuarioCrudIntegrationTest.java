@@ -1,5 +1,20 @@
 package br.org.ongalimentar.girassol.rbac;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import br.org.ongalimentar.girassol.atendimento.AtendimentoJuridico;
+import br.org.ongalimentar.girassol.atendimento.AtendimentoJuridicoRepository;
+import br.org.ongalimentar.girassol.atendimento.AtendimentoPsicologico;
+import br.org.ongalimentar.girassol.atendimento.AtendimentoPsicologicoRepository;
+import br.org.ongalimentar.girassol.auth.SenhaResetToken;
+import br.org.ongalimentar.girassol.auth.SenhaResetTokenRepository;
+import br.org.ongalimentar.girassol.familia.Familia;
+import br.org.ongalimentar.girassol.familia.FamiliaRepository;
+import br.org.ongalimentar.girassol.visita.Visita;
+import br.org.ongalimentar.girassol.visita.VisitaRepository;
+
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -8,6 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,17 +54,50 @@ class UsuarioCrudIntegrationTest {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	@Autowired
+	private AtendimentoJuridicoRepository atendimentoJuridicoRepository;
+
+	@Autowired
+	private AtendimentoPsicologicoRepository atendimentoPsicologicoRepository;
+
+	@Autowired
+	private VisitaRepository visitaRepository;
+
+	@Autowired
+	private SenhaResetTokenRepository senhaResetTokenRepository;
+
+	@Autowired
+	private FamiliaRepository familiaRepository;
+
 	private MockMvc mvc;
 	private Long cargoId;
 
 	@BeforeEach
 	void setup() {
-		// Ordem: usuario (dono de usuario_cargo) → cargo (dono de cargo_permissao) → permissao.
-		usuarioRepository.deleteAll();
+		limparVinculosEUsuarios();
 		cargoRepository.deleteAll();
 		permissaoRepository.deleteAll();
+
 		cargoId = cargoRepository.save(new Cargo("GERENTE")).getId();
 		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+	}
+
+	// Alguns testes exercitam exclusões bloqueadas por vínculo (atendimento/visita) e por
+	// isso deixam usuário e vínculo intactos propositalmente; sem esta limpeza após cada
+	// teste, esses registros vazam para outras classes de teste que reutilizam o mesmo
+	// Postgres de Testcontainers e falham ao tentar excluir usuários ainda referenciados.
+	@AfterEach
+	void limpar() {
+		limparVinculosEUsuarios();
+	}
+
+	private void limparVinculosEUsuarios() {
+		atendimentoJuridicoRepository.deleteAll();
+		atendimentoPsicologicoRepository.deleteAll();
+		visitaRepository.deleteAll();
+		senhaResetTokenRepository.deleteAll();
+
+		usuarioRepository.deleteAll();
 	}
 
 	/** Cria um usuário administrador ativo (cargo com USUARIO:UPDATE) e devolve seu id. */
@@ -64,6 +113,133 @@ class UsuarioCrudIntegrationTest {
 		// Lado dono (usuario_cargo) basta e evita tocar a coleção lazy de um cargo destacado.
 		usuario.getCargos().add(cargo);
 		return usuarioRepository.save(usuario).getId();
+	}
+
+	private Usuario criarUsuario(String nome, String email) {
+		Usuario usuario = new Usuario(
+				nome,
+				email,
+				passwordEncoder.encode("segredo123"));
+
+		return usuarioRepository.save(usuario);
+	}
+
+	private Familia criarFamilia() {
+		Familia familia = new Familia();
+		familia.setNome("Família de teste");
+
+		return familiaRepository.save(familia);
+	}
+
+	@Test
+	void naoPermiteExcluirUsuarioComAtendimentoJuridico() throws Exception {
+		Usuario usuario = criarUsuario("Profissional", "profissional@ong.org");
+		Familia familia = criarFamilia();
+
+		AtendimentoJuridico atendimento = new AtendimentoJuridico(
+				familia,
+				usuario,
+				LocalDateTime.now());
+
+		atendimentoJuridicoRepository.save(atendimento);
+
+		mvc.perform(delete("/api/usuarios/" + usuario.getId()))
+				.andExpect(status().isConflict());
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				usuarioRepository.existsById(usuario.getId()));
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				atendimentoJuridicoRepository.existsByProfissional_Id(usuario.getId()));
+	}
+
+	@Test
+	void naoPermiteExcluirUsuarioComAtendimentoPsicologico() throws Exception {
+		Usuario usuario = criarUsuario("Psicologo", "psicologo@ong.org");
+		Familia familia = criarFamilia();
+
+		AtendimentoPsicologico atendimento = new AtendimentoPsicologico(
+				familia,
+				usuario,
+				LocalDateTime.now());
+
+		atendimentoPsicologicoRepository.save(atendimento);
+
+		mvc.perform(delete("/api/usuarios/" + usuario.getId()))
+				.andExpect(status().isConflict());
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				usuarioRepository.existsById(usuario.getId()));
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				atendimentoPsicologicoRepository.existsByProfissional_Id(usuario.getId()));
+	}
+
+	@Test
+	void naoPermiteExcluirUsuarioComVisita() throws Exception {
+		Usuario usuario = criarUsuario("Responsavel", "responsavel@ong.org");
+
+		Visita visita = new Visita(usuario, LocalDate.now());
+		visitaRepository.save(visita);
+
+		mvc.perform(delete("/api/usuarios/" + usuario.getId()))
+				.andExpect(status().isConflict());
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				usuarioRepository.existsById(usuario.getId()));
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				visitaRepository.existsByCriadoPor_Id(usuario.getId()));
+	}
+
+	@Test
+	void excluiUsuarioERemoveSeusTokensDeRedefinicao() throws Exception {
+		Usuario usuario = criarUsuario("Usuario", "usuario@ong.org");
+
+		SenhaResetToken tokenNaoUsado = new SenhaResetToken(
+				usuario,
+				"hash-nao-usado",
+				Instant.now().plusSeconds(3600));
+
+		SenhaResetToken tokenUsado = new SenhaResetToken(
+				usuario,
+				"hash-usado",
+				Instant.now().plusSeconds(3600));
+
+		tokenUsado.setUsado(true);
+
+		senhaResetTokenRepository.save(tokenNaoUsado);
+		senhaResetTokenRepository.save(tokenUsado);
+
+		mvc.perform(delete("/api/usuarios/" + usuario.getId()))
+				.andExpect(status().isNoContent());
+
+		org.junit.jupiter.api.Assertions.assertFalse(
+				usuarioRepository.existsById(usuario.getId()));
+
+		org.junit.jupiter.api.Assertions.assertEquals(
+				0,
+				senhaResetTokenRepository.count());
+	}
+
+	@Test
+	void excluiUsuarioSemExcluirSeusCargos() throws Exception {
+		Usuario usuario = criarUsuario("Usuario", "usuario.cargo@ong.org");
+
+		Cargo cargo = cargoRepository.findById(cargoId)
+				.orElseThrow();
+
+		usuario.getCargos().add(cargo);
+		usuarioRepository.save(usuario);
+
+		mvc.perform(delete("/api/usuarios/" + usuario.getId()))
+				.andExpect(status().isNoContent());
+
+		org.junit.jupiter.api.Assertions.assertFalse(
+				usuarioRepository.existsById(usuario.getId()));
+
+		org.junit.jupiter.api.Assertions.assertTrue(
+				cargoRepository.existsById(cargoId));
 	}
 
 	@Test
