@@ -16,6 +16,7 @@ import {
   isApiErrorResponse,
 } from '../../api/errors';
 import type { FormErrors } from '../../api/errors';
+import { useToast } from '../../hooks/useToast';
 
 export type FormMode = 'create' | 'edit';
 
@@ -60,6 +61,8 @@ export function UnifiedForm<T, R>({
 
   const [loading, setLoading] = useState(false);
 
+  const { showToast } = useToast();
+
   useEffect(() => {
     setValues(initialValues);
     setErrors({});
@@ -96,16 +99,13 @@ export function UnifiedForm<T, R>({
 
       setErrors(fieldErrors);
 
-      if (
-        error instanceof ApiError &&
-        isApiErrorResponse(error.body)
-      ) {
-        setGeneralError(error.body.message);
-      } else {
-        setGeneralError(
-          'Não foi possível salvar os dados. Tente novamente.'
-        );
-      }
+      const message =
+        error instanceof ApiError && isApiErrorResponse(error.body)
+          ? error.body.message
+          : 'Não foi possível salvar os dados. Tente novamente.';
+
+      setGeneralError(message);
+      showToast(message, 'error');
     } finally {
       setLoading(false);
     }
