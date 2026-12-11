@@ -96,7 +96,8 @@ export function removeDocumentoJuridico(
     })
 }
 
-export function getDocumentoJuridicoArquivoUrl(atendimentoId: string | number, documentoId: number): string {
-    const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
-    return `${base}/api/atendimentos-juridicos/${atendimentoId}/documentos/${documentoId}/arquivo`
+export function downloadDocumentoJuridico(atendimentoId: string | number, documentoId: number): Promise<Blob> {
+    return apiFetch<Blob>(`/api/atendimentos-juridicos/${atendimentoId}/documentos/${documentoId}/arquivo`, {
+        responseType: 'blob',
+    })
 }

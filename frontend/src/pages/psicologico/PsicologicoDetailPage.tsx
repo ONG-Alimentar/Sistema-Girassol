@@ -18,7 +18,7 @@ import type { Modalidade } from '../../api/atendimentosJuridicos'
 import {
     addDocumentoPsicologico,
     deleteAtendimentoPsicologico,
-    getDocumentoPsicologicoArquivoUrl,
+    downloadDocumentoPsicologico,
     removeDocumentoPsicologico,
     type AtendimentoPsicologico,
 } from '../../api/atendimentosPsicologicos'
@@ -54,6 +54,32 @@ export function PsicologicoDetailPage() {
     const [salvandoDoc, setSalvandoDoc] = useState(false)
     const [tipoDocumento, setTipoDocumento] = useState('')
     const [arquivo, setArquivo] = useState<File | null>(null)
+    const [baixandoDocId, setBaixandoDocId] = useState<number | null>(null)
+
+    async function handleDownloadDocumento(atendimentoId: number, documentoId: number, nomeArquivo: string) {
+        setBaixandoDocId(documentoId)
+        try {
+            const blob = await downloadDocumentoPsicologico(atendimentoId, documentoId)
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            try {
+                link.href = url
+                link.download = nomeArquivo
+                document.body.appendChild(link)
+                link.click()
+            } finally {
+                link.remove()
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+            }
+        } catch (cause) {
+            showToast(
+                cause instanceof ApiError ? cause.message : 'Não foi possível baixar o documento.',
+                'error',
+            )
+        } finally {
+            setBaixandoDocId(null)
+        }
+    }
 
     async function handleExcluir(atendimento: AtendimentoPsicologico) {
         const ok = await confirm({
@@ -231,13 +257,15 @@ export function PsicologicoDetailPage() {
                                                 <ListItemText
                                                     primary={`${doc.tipoDocumento} — ${doc.nomeDocumento}`}
                                                     secondary={
-                                                        <a
-                                                            href={getDocumentoPsicologicoArquivoUrl(item.id, doc.id)}
-                                                            target="_blank"
-                                                            rel="noreferrer"
+                                                        <Button
+                                                            variant="text"
+                                                            size="small"
+                                                            disabled={baixandoDocId === doc.id}
+                                                            onClick={() => handleDownloadDocumento(item.id, doc.id, doc.nomeDocumento)}
+                                                            sx={{ p: 0, minWidth: 0 }}
                                                         >
-                                                            Baixar arquivo
-                                                        </a>
+                                                            {baixandoDocId === doc.id ? 'Baixando...' : 'Baixar arquivo'}
+                                                        </Button>
                                                     }
                                                 />
                                             </ListItem>
