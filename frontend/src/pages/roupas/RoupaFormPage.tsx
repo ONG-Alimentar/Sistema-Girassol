@@ -122,7 +122,7 @@ export function RoupaFormPage() {
         <Button variant="outlined" onClick={() => navigate('/roupas')} sx={{ alignSelf: 'flex-start' }}>
           Cancelar
         </Button>
-        <Typography component="h1" variant="h4">
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
           Nova doação de roupa
         </Typography>
 

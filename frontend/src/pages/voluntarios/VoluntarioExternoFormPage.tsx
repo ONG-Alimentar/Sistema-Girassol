@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Box, Button, Stack, Typography } from '@mui/material'
+import { Alert, Button, Container, Stack, Typography } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getVoluntarioExterno } from '../../api/voluntarios'
 import type { VoluntarioExterno } from '../../api/voluntarios'
@@ -65,7 +65,7 @@ export function VoluntarioExternoFormPage() {
   }
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 720, mx: 'auto' }}>
+    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
       <Stack spacing={3}>
         <Button
           variant="outlined"
@@ -85,6 +85,6 @@ export function VoluntarioExternoFormPage() {
           onSuccess={handleSuccess}
         />
       </Stack>
-    </Box>
+    </Container>
   )
 }

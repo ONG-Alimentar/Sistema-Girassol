@@ -2,16 +2,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Container, Stack, Typography } from '@mui/material';
 
 import { FamiliaForm } from '../features/familias/FamiliaForm';
 import { getFamilia } from '../api/familias';
+import { LoadingState } from '../components/common/LoadingState';
+import { ErrorState } from '../components/common/ErrorState';
 
 import { emptyFamiliaForm, toFamiliaFormValues, } from '../features/familias/familiaMappers';
 
@@ -83,45 +79,40 @@ export function FamiliaFormPage() {
   }
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingState />;
   }
 
   if (error) {
-    return (
-      <Alert severity="error">{error}</Alert>
-    );
+    return <ErrorState message={error} onRetry={() => navigate(0)} />;
   }
 
   return (
-    <Box sx={{ maxWidth: 850, mx: 'auto', p: 3 }}>
-      <Typography variant="h4" sx={{ mb: 3 }}>
-        {mode === 'create'
-          ? 'Cadastrar família'
-          : 'Editar família'}
-      </Typography>
+    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
+      <Stack spacing={3}>
+        <Button
+          variant="outlined"
+          onClick={() => navigate(-1)}
+          sx={{ alignSelf: 'flex-start' }}
+        >
+          Cancelar
+        </Button>
 
-      <FamiliaForm
-        key={mode === 'create' ? 'create' : familiaId}
-        mode={mode}
-        familiaId={familiaId}
-        initialValues={initialValues}
-        onSuccess={(familia) => {
-          navigate(`/familias/${familia.id}`);
-        }}
-      />
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
+          {mode === 'create'
+            ? 'Cadastrar família'
+            : 'Editar família'}
+        </Typography>
 
-      <Button
-        variant="text"
-        color="inherit"
-        onClick={() => navigate(-1)}
-        sx={{ mt: 2 }}
-      >
-        Voltar
-      </Button>
-    </Box>
+        <FamiliaForm
+          key={mode === 'create' ? 'create' : familiaId}
+          mode={mode}
+          familiaId={familiaId}
+          initialValues={initialValues}
+          onSuccess={(familia) => {
+            navigate(`/familias/${familia.id}`);
+          }}
+        />
+      </Stack>
+    </Container>
   );
 }
