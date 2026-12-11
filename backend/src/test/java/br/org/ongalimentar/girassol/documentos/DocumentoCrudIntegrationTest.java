@@ -221,7 +221,6 @@ class DocumentoCrudIntegrationTest {
     void atualizaDocumentoSubstituindoArquivo() throws Exception {
         Long id = criarRetornandoId();
 
-        // Usa uma data anterior para verificar se ela será atualizada.
         Documento original = repository.findById(id).orElseThrow();
         original.setDataUpload(LocalDate.now().minusDays(1));
         repository.save(original);

@@ -78,8 +78,6 @@ public class VisitaService extends CrudService<Visita, Long> {
 	@Override
 	@PreAuthorize("denyAll()")
 	public Visita atualizar(Long id, Consumer<Visita> patch) {
-		// Inalcançável em prática: o próprio @PreAuthorize("denyAll()") acima é a barreira de
-		// segurança real e barra a chamada antes deste método ser executado.
 		throw new IllegalStateException("Não é permitido editar visitas.");
 	}
 

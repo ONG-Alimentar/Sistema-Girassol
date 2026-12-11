@@ -18,11 +18,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 
-/**
- * Integra o endpoint de exemplo com a configuração de segurança existente. O
- * controller é {@code @Profile("dev")}, então o teste ativa o profile dev para
- * tê-lo no contexto.
- */
 @SpringBootTest
 @ActiveProfiles("dev")
 @Import(TestcontainersConfiguration.class)

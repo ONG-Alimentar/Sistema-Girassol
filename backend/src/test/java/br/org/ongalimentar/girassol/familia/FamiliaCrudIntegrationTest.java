@@ -42,7 +42,6 @@ class FamiliaCrudIntegrationTest {
 	@BeforeEach
 	void setup() {
 		repository.deleteAll();
-		// Aplica o configurer de segurança para que @WithMockUser chegue ao filtro.
 		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 	}
 
@@ -116,7 +115,6 @@ class FamiliaCrudIntegrationTest {
 				.andExpect(status().isForbidden());
 	}
 
-	/** Cria "Maria da Silva" e devolve o id persistido (único, pois cada teste limpa o repo). */
 	private Long criarRetornandoId() throws Exception {
 		mvc.perform(post("/api/familias").contentType(MediaType.APPLICATION_JSON).content(UMA_FAMILIA))
 				.andExpect(status().isCreated());

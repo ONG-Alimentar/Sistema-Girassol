@@ -24,10 +24,6 @@ import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 import br.org.ongalimentar.girassol.familia.Telefone;
 
-/**
- * Cobre os cenários do issue #99: exceções de roteamento/HTTP e validações de negócio que lançam
- * {@link IllegalArgumentException} não podem mais ser mascaradas como 500 pelo catch-all.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = { "FAMILIA:READ", "FAMILIA:CREATE", "FAMILIA:UPDATE" })

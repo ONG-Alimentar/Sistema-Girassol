@@ -11,13 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 
-/**
- * CRUD do {@link AtendimentoJuridico} sobre a base genérica. O específico aqui é o
- * vínculo com o repositório, os guards RBAC por operação ({@code JURIDICO:*}) e a
- * materialização das associações lazy ({@code responsavelFamilia}, {@code profissional},
- * {@code dependenteAtendido}) e da coleção {@code documentos} dentro da transação. O mapeamento
- * para DTO acontece no controller, após a transação fechar ({@code open-in-view=false}).
- */
 @Service
 public class AtendimentoJuridicoService extends CrudService<AtendimentoJuridico, Long> {
 
@@ -65,7 +58,6 @@ public class AtendimentoJuridicoService extends CrudService<AtendimentoJuridico,
     @PreAuthorize("hasAuthority('JURIDICO:DELETE')")
     public void excluir(Long id) { super.excluir(id); }
 
-    /** Toca associações e coleções lazy para materializá-las antes de a transação fechar (open-in-view=false). */
     private static void inicializarAssociacoes(AtendimentoJuridico atendimento) {
         atendimento.getResponsavelFamilia().getNome();
         atendimento.getProfissional().getNome();

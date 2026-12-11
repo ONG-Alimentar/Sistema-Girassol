@@ -74,8 +74,6 @@ class PermissaoReadIntegrationTest {
 
 	@Test
 	void escritaNaoPersisteNoCatalogo() throws Exception {
-		// Não há endpoints de escrita; o importante é o invariante: nada é
-		// criado, renomeado ou removido pela API (o catálogo é mantido pelo seed).
 		long antes = repository.count();
 		Long id = repository.findByCodigo("RELATORIO:READ").orElseThrow().getId();
 

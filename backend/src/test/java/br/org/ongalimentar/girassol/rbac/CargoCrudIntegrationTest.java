@@ -44,7 +44,6 @@ class CargoCrudIntegrationTest {
 
 	@BeforeEach
 	void setup() {
-		// Ordem: usuario (dono de usuario_cargo) → cargo (dono de cargo_permissao) → permissao.
 		usuarioRepository.deleteAll();
 		cargoRepository.deleteAll();
 		permissaoRepository.deleteAll();
@@ -76,7 +75,6 @@ class CargoCrudIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.permissoes.length()").value(1));
 
-		// Troca o conjunto de permissões (sincronização do lado dono).
 		mvc.perform(put("/api/cargos/" + id).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\":\"GERENTE\",\"permissaoIds\":[" + permissaoB + "]}"))
 				.andExpect(status().isOk())
@@ -85,7 +83,6 @@ class CargoCrudIntegrationTest {
 
 		mvc.perform(delete("/api/cargos/" + id)).andExpect(status().isNoContent());
 		mvc.perform(get("/api/cargos/" + id)).andExpect(status().isNotFound());
-		// Excluir o cargo não apaga as permissões do catálogo.
 		mvc.perform(get("/api/cargos")).andExpect(jsonPath("$.totalElements").value(0));
 	}
 

@@ -23,10 +23,6 @@ import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Expiração isolada num contexto próprio (expiracao-minutos=0): o código já
- * nasce expirado, então a validação deve falhar mesmo estando correto.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

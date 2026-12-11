@@ -22,7 +22,7 @@ public class Endereco {
 	private String numero;
 	private String complemento;
 	private String cidade;
-	private String cep; // Interessante ter, mas não está nos diagramas. Qualquer coisa, removemos.
+	private String cep;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "familia_id", nullable = false)

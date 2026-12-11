@@ -31,7 +31,6 @@ public class AtendimentoJuridico extends Atendimento {
 	private List<DocumentoApresentado> documentos = new ArrayList<>();
 
 	protected AtendimentoJuridico() {
-		// Required by JPA
 	}
 
 	public AtendimentoJuridico(

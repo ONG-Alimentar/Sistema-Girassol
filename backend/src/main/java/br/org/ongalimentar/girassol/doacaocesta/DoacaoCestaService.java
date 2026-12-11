@@ -11,12 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 
-/**
- * CRUD da {@link DoacaoCesta} sobre a base genérica. O específico aqui é o
- * vínculo com o repositório, os guards RBAC por operação ({@code CESTA:*}) e a
- * materialização da coleção lazy {@code itens} dentro da transação — o mapeamento
- * para DTO acontece no controller, após a transação fechar ({@code open-in-view=false}).
- */
 @Service
 public class DoacaoCestaService extends CrudService<DoacaoCesta, Long> {
 
@@ -66,7 +60,6 @@ public class DoacaoCestaService extends CrudService<DoacaoCesta, Long> {
 		super.excluir(id);
 	}
 
-	/** Toca a coleção lazy para materializá-la antes de a transação fechar. */
 	private static void inicializarItens(DoacaoCesta cesta) {
 		cesta.getItens().size();
 	}

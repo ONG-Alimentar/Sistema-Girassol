@@ -23,13 +23,6 @@ import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Valida o fluxo de recuperação de senha de ponta a ponta (solicitar → validar
- * → redefinir), a não-reutilização/expiração do código e a resposta genérica
- * para email inexistente (sem enumeração de usuários). Usa Postgres real
- * (Testcontainers) e substitui o EmailService por um mock para capturar o
- * código gerado sem depender de SMTP.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

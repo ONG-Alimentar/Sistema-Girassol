@@ -27,13 +27,6 @@ const GENERO_OPTIONS: SelectOption[] = [
   { value: 'OUTRO', label: 'Outro' },
 ]
 
-/**
- * Formulário de cadastro de doação de roupa (#7). Compõe os campos da #25
- * (seletor de família, data, quantidade e peças repetíveis opcionais) e usa o
- * cliente HTTP (#28) + o feedback da #27. Só criação — não há `ROUPA:UPDATE`
- * no RBAC atual, então não existe modo de edição. Aceita `?familia=:id` para
- * pré-selecionar a família ao criar a partir do detalhe-hub.
- */
 export function RoupaFormPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

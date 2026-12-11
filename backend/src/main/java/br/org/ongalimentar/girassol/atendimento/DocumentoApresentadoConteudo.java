@@ -12,11 +12,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-/**
- * Bytes do arquivo de um {@link DocumentoApresentado}, numa tabela separada (mesmo PK via
- * {@code @MapsId}) para não serem carregados sempre que um atendimento jurídico é
- * listado/consultado — só é buscada diretamente pelo endpoint de download.
- */
 @Entity
 @Table(name = "atendimentos_juridicos_documentos_conteudo")
 public class DocumentoApresentadoConteudo {

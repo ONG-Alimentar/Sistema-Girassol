@@ -41,8 +41,6 @@ public class RecuperacaoSenhaService {
 
 	@Transactional
 	public void solicitar(String email) {
-		// Resposta é sempre genérica (ver controller): não dá pra saber aqui, de
-		// fora, se o email existe ou não — evita enumeração de usuários.
 		usuarioRepository.findByEmail(email).ifPresent(usuario -> {
 			invalidarTokensAtivos(usuario);
 

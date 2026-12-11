@@ -47,8 +47,6 @@ public class CargoController extends CrudController<Cargo, Long, CargoRequest, C
 		cargo.setNome(req.nome());
 		cargo.getPermissoes().clear();
 		cargo.getPermissoes().addAll(resolverPermissoes(req.permissaoIds()));
-		// O vínculo com usuários só é sincronizável quando o cargo já existe: a tabela
-		// usuario_cargo (lado dono é Usuario.cargos) exige um cargo_id já persistido.
 		if (cargo.getId() != null) {
 			sincronizarUsuarios(req.usuarioIds(), cargo);
 		}

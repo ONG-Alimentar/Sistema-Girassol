@@ -12,11 +12,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 
-/**
- * Autorização por método (defesa em profundidade), com foco no isolamento
- * jurídico/psicológico (LGPD): quem tem a autoridade acessa; a assistente social,
- * que não a possui, é barrada.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class MethodSecurityTest {

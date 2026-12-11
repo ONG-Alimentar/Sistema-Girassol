@@ -49,14 +49,14 @@ public class Familia {
 	@Enumerated(EnumType.STRING)
 	private Indicacao indicacao;
 
-	private String nomeMae; //Adicionamos depois, não está nos diagramas.
+	private String nomeMae;
 
 	@Column(unique = true)
 	private String cpf;
 	private String rg;
 	private String nis;
 	private String email;
-	private LocalDate dataCadastro; //Boa prática, mas não está nos diagramas. Qualquer coisa, removemos.
+	private LocalDate dataCadastro;
 	private String naturalidade;
 
 	@Column(length = 2000)

@@ -69,10 +69,6 @@ public class CargoService extends CrudService<Cargo, Long> {
 		super.excluir(id);
 	}
 
-	/**
-	 * Editar um cargo pode remover a permissão de admin ou desvincular usuários; aplica a
-	 * mesma proteção do último administrador usada em {@link UsuarioService}.
-	 */
 	private void garantirAdministradorRemanescente(long adminsAntes) {
 		if (adminsAntes >= 1 && usuarioRepository.countAtivosComPermissao(PERMISSAO_ADMIN) == 0) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,

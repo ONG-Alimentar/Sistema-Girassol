@@ -32,11 +32,6 @@ import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Valida o CRUD de {@code /api/atendimentos-juridicos}: ciclo completo,
- * anexo e remoção de documentos via sub-recurso, filtros de listagem,
- * validação (400), não-encontrado (404) e barreira RBAC (403).
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = {
@@ -169,7 +164,6 @@ class AtendimentoJuridicoCrudIntegrationTest {
 
         Integer documentoId = com.jayway.jsonpath.JsonPath.read(responseJson, "$.documentos[0].id");
 
-        // PUT do atendimento não deve apagar o documento anexado
         mvc.perform(put("/api/atendimentos-juridicos/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

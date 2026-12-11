@@ -6,7 +6,6 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-/** Item de uma doação de cesta (descrição + quantidade). */
 public record ItemCestaRequest(
 		@NotBlank(message = "A descrição do item é obrigatória.") String descricao,
 		@NotNull(message = "A quantidade é obrigatória.")

@@ -20,11 +20,6 @@ import br.org.ongalimentar.girassol.familia.Substancia;
 import br.org.ongalimentar.girassol.familia.Telefone;
 import br.org.ongalimentar.girassol.familia.TipoMoradia;
 
-/**
- * Mapeamento de {@link Familia} para {@link FamiliaResponse}, isolado do problema
- * de lazy-loading ({@code open-in-view=false}, resolvido no {@code FamiliaService})
- * — aqui as entidades são montadas inteiramente em memória, sem JPA/Testcontainers.
- */
 class FamiliaResponseTest {
 
 	@Test

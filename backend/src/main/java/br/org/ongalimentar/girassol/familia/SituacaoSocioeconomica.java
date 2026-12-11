@@ -18,7 +18,7 @@ public class SituacaoSocioeconomica {
 	private TipoMoradia tipoMoradia;
 	@Enumerated(EnumType.STRING)
 	private Renda renda;
-	private String beneficio; // Não entendi oq String [0..1] quis dizer
+	private String beneficio;
 	private Boolean acessoAlimentacao;
 
 	@OneToOne(fetch = FetchType.LAZY, optional = false)

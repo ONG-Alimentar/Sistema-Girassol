@@ -11,13 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 
-/**
- * CRUD do {@link AtendimentoPsicologico} sobre a base genérica. O específico aqui é o
- * vínculo com o repositório, os guards RBAC por operação ({@code PSICOLOGICO:*}) e a
- * materialização das associações lazy ({@code responsavelFamilia}, {@code profissional} e
- * {@code dependenteAtendido}) dentro da transação — o mapeamento para DTO acontece no controller,
- * após a transação fechar ({@code open-in-view=false}).
- */
 @Service
 public class AtendimentoPsicologicoService extends CrudService<AtendimentoPsicologico, Long> {
 
@@ -67,7 +60,6 @@ public class AtendimentoPsicologicoService extends CrudService<AtendimentoPsicol
         super.excluir(id);
     }
 
-    /** Toca associações lazy para materializá-las antes de a transação fechar (open-in-view=false). */
     private static void inicializarAssociacoes(AtendimentoPsicologico atendimento) {
         atendimento.getResponsavelFamilia().getNome();
         atendimento.getProfissional().getNome();

@@ -21,7 +21,6 @@ const page = (content: unknown[]) => ({
   totalPages: content.length === 0 ? 0 : 1, first: true, last: true, sort: 'UNSORTED',
 })
 
-/** Data ISO no mês/ano correntes, para exercitar o indicador "Este mês". */
 function esteMesISO(): string {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-05`
@@ -136,16 +135,13 @@ describe('CestaFormPage — criação (#6)', () => {
     })
 
     expect(await screen.findByRole('heading', { name: 'Nova doação de cesta' })).toBeInTheDocument()
-    // Família pré-selecionada a partir do ?familia=7.
     await waitFor(() => expect(screen.getByText('Família Silva')).toBeInTheDocument())
 
-    // Adiciona um item via Repeater.
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }))
     fireEvent.change(screen.getByRole('textbox', { name: /descrição/i }), { target: { value: 'Óleo' } })
     fireEvent.change(screen.getByRole('spinbutton', { name: /quantidade/i }), { target: { value: '3' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
-    // Envia a doação.
     fireEvent.click(await screen.findByRole('button', { name: 'Salvar doação' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/cestas/99'))

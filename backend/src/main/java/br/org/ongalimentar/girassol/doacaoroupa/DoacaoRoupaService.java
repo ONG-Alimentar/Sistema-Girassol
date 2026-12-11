@@ -11,15 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 
-/**
- * CRUD da {@link DoacaoRoupa} sobre a base genérica. O específico aqui é o
- * vínculo com o repositório, os guards RBAC por operação ({@code ROUPA:*}) e a
- * materialização da coleção lazy {@code pecas} dentro da transação — o mapeamento
- * para DTO acontece no controller, após a transação fechar ({@code open-in-view=false}).
- * Não há cargo com {@code ROUPA:UPDATE} no seed atual (sem edição pela UI), mas o
- * guard abaixo fica mesmo assim — sem ele, {@code atualizar} herdaria o acesso
- * irrestrito da classe-base e o endpoint PUT ficaria aberto a qualquer autenticado.
- */
 @Service
 public class DoacaoRoupaService extends CrudService<DoacaoRoupa, Long> {
 
@@ -69,7 +60,6 @@ public class DoacaoRoupaService extends CrudService<DoacaoRoupa, Long> {
 		super.excluir(id);
 	}
 
-	/** Toca a coleção lazy para materializá-la antes de a transação fechar. */
 	private static void inicializarPecas(DoacaoRoupa roupa) {
 		roupa.getPecas().size();
 	}

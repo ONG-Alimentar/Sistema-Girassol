@@ -1,6 +1,5 @@
 import { apiFetch } from './client'
 
-/** Peça de uma doação de roupa (descrição obrigatória; tamanho e gênero opcionais). */
 export interface PecaRoupa {
   id?: number
   descricao: string
@@ -8,7 +7,6 @@ export interface PecaRoupa {
   genero: string | null
 }
 
-/** Doação de roupa como retornada pelo backend (`RoupaResponse`). */
 export interface Roupa {
   id: number
   data: string | null
@@ -18,7 +16,6 @@ export interface Roupa {
   pecas: PecaRoupa[]
 }
 
-/** Campos de `Roupa` usados na listagem. */
 export interface RoupaListItem {
   id: number
   data: string | null
@@ -27,7 +24,6 @@ export interface RoupaListItem {
   pecas: PecaRoupa[]
 }
 
-/** DTO de entrada (create) — espelha o `RoupaRequest` do backend. */
 export interface RoupaRequest {
   familiaId: number
   data: string | null

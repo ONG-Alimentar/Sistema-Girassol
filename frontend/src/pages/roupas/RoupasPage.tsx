@@ -7,14 +7,12 @@ import { useAuth } from '../../auth/useAuth'
 import { EmptyState } from '../../components/common/EmptyState'
 import { PaginatedList, type ListColumn, type ListFilter } from '../../components/common/PaginatedList'
 
-/** dd/mm/aaaa a partir de uma data ISO (yyyy-mm-dd, com ou sem hora). */
 function formatDate(value: string | null): string {
   if (!value) return 'Sem data'
   const parts = value.slice(0, 10).split('-')
   return parts.length === 3 ? parts.reverse().join('/') : 'Sem data'
 }
 
-/** Verdadeiro quando a data ISO cai no dia de hoje. */
 function isToday(value: string | null): boolean {
   if (!value) return false
   const hojeISO = new Date().toISOString().slice(0, 10)
@@ -37,12 +35,6 @@ const filters: ListFilter[] = [
   { param: 'endDate', label: 'Até', type: 'date' },
 ]
 
-/**
- * Listagem de doações de roupa (#7). Reusa o `PaginatedList` (#23) com busca por
- * família, filtro por intervalo de datas e indicador "Recebeu hoje?". Quando aberta
- * a partir do detalhe-hub da família (`?familia=:id`), restringe a lista àquela
- * família e leva o contexto para a criação.
- */
 export function RoupasPage() {
   const navigate = useNavigate()
   const { can } = useAuth()

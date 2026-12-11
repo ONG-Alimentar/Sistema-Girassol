@@ -5,7 +5,6 @@ import java.util.List;
 
 import br.org.ongalimentar.girassol.doacaocesta.DoacaoCesta;
 
-/** DTO de saída de uma {@link DoacaoCesta}, com a família resolvida para exibição. */
 public record CestaResponse(
 		Long id,
 		LocalDate data,

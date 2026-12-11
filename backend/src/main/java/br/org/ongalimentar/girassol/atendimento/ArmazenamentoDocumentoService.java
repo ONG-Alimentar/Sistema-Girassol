@@ -9,12 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.org.ongalimentar.girassol.common.error.FieldValidationException;
 
-/**
- * Validação e extração de metadados de upload de "documentos apresentados", compartilhada entre
- * {@link AtendimentoJuridicoController} e {@link AtendimentoPsicologicoController} — é o único
- * ponto deste batch onde os dois módulos genuinamente precisavam da mesma lógica nova (nenhum dos
- * dois tinha isso antes).
- */
 @Component
 public class ArmazenamentoDocumentoService {
 
@@ -49,7 +43,6 @@ public class ArmazenamentoDocumentoService {
 		}
 	}
 
-	/** Remove separadores de caminho e caracteres que quebrariam o header Content-Disposition do download. */
 	private String sanitizarNomeArquivo(String nomeOriginal) {
 		String base = nomeOriginal == null || nomeOriginal.isBlank() ? "documento" : nomeOriginal.trim();
 		base = base.replaceAll("[\\\\/]", "_");

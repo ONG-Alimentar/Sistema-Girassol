@@ -22,12 +22,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import jakarta.servlet.http.HttpServletRequest;
 
-/**
- * Além dos handlers específicos abaixo, estende {@link ResponseEntityExceptionHandler} para que
- * exceções de roteamento/HTTP do próprio Spring (rota inexistente, método não suportado, media
- * type não suportado, JSON malformado, etc.) sejam resolvidas com o status correto (4xx) e no
- * formato {@link ApiError}, em vez de caírem no catch-all genérico como 500.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -107,12 +101,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return build(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno.", req);
 	}
 
-	/**
-	 * Formata no padrão {@link ApiError} as exceções de roteamento/HTTP que o
-	 * {@link ResponseEntityExceptionHandler} já resolve para o status correto (404, 405, 415, 400
-	 * de JSON malformado, etc.), em vez de deixá-las no {@link org.springframework.http.ProblemDetail}
-	 * padrão do Spring.
-	 */
 	@Override
 	protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
 			HttpStatusCode statusCode, WebRequest request) {

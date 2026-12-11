@@ -15,7 +15,6 @@ const GENERO_LABELS: Record<string, string> = {
   MASCULINO: 'Masculino', FEMININO: 'Feminino', OUTRO: 'Outro',
 }
 
-/** dd/mm/aaaa a partir de uma data ISO (yyyy-mm-dd, com ou sem hora). */
 function formatDate(value: unknown): string {
   if (typeof value !== 'string' || !value) return '—'
   const parts = value.slice(0, 10).split('-')
@@ -41,11 +40,6 @@ function renderPecas(pecas: PecaRoupa[]): ReactNode {
   )
 }
 
-/**
- * Detalhe de uma doação de roupa (#7): dados read-only no padrão da tela de
- * detalhes da família (#117) e ação Excluir com RBAC e o feedback da #27. Sem
- * ação Editar — não há `ROUPA:UPDATE` no RBAC atual.
- */
 export function RoupaDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()

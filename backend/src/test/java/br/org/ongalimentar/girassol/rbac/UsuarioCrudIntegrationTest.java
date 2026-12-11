@@ -43,7 +43,6 @@ class UsuarioCrudIntegrationTest {
 
 	@BeforeEach
 	void setup() {
-		// Ordem: usuario (dono de usuario_cargo) → cargo (dono de cargo_permissao) → permissao.
 		usuarioRepository.deleteAll();
 		cargoRepository.deleteAll();
 		permissaoRepository.deleteAll();
@@ -51,7 +50,6 @@ class UsuarioCrudIntegrationTest {
 		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 	}
 
-	/** Cria um usuário administrador ativo (cargo com USUARIO:UPDATE) e devolve seu id. */
 	private Long criarAdministrador(String nome, String email) {
 		Permissao admin = permissaoRepository.findByCodigo("USUARIO:UPDATE")
 				.orElseGet(() -> permissaoRepository.save(new Permissao("USUARIO:UPDATE")));
@@ -61,7 +59,6 @@ class UsuarioCrudIntegrationTest {
 			return cargoRepository.save(novo);
 		});
 		Usuario usuario = new Usuario(nome, email, passwordEncoder.encode("segredo123"));
-		// Lado dono (usuario_cargo) basta e evita tocar a coleção lazy de um cargo destacado.
 		usuario.getCargos().add(cargo);
 		return usuarioRepository.save(usuario).getId();
 	}
@@ -86,7 +83,6 @@ class UsuarioCrudIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.email").value("ana@ong.org"));
 
-		// Update sem senha mantém o hash atual; muda nome e desativa.
 		mvc.perform(put("/api/usuarios/" + id).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\":\"Ana Maria\",\"email\":\"ana@ong.org\",\"ativo\":false,\"cargoIds\":[]}"))
 				.andExpect(status().isOk())

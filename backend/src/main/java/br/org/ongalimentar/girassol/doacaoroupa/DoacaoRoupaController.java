@@ -18,14 +18,6 @@ import br.org.ongalimentar.girassol.doacaoroupa.dto.RoupaResponse;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 
-/**
- * CRUD REST de {@link DoacaoRoupa} sobre a base genérica ({@link CrudController}).
- * O específico aqui é o mapeamento DTO↔entidade (resolvendo a família e
- * reconstruindo as peças, que são opcionais) e os filtros de listagem
- * ({@code ?familia=}, {@code ?q=} por nome da família e
- * {@code ?startDate=}/{@code ?endDate=}). Autorização RBAC fica no
- * {@link DoacaoRoupaService}.
- */
 @RestController
 @RequestMapping("/api/roupas")
 public class DoacaoRoupaController extends CrudController<DoacaoRoupa, Long, RoupaRequest, RoupaResponse> {
@@ -56,8 +48,6 @@ public class DoacaoRoupaController extends CrudController<DoacaoRoupa, Long, Rou
 		roupa.setQuantidade(req.quantidade());
 		roupa.setFamilia(familia(req.familiaId()));
 
-		// Reconstrói as peças: limpa as atuais (orphanRemoval cuida da exclusão)
-		// e re-adiciona a partir do request. A lista é opcional.
 		roupa.getPecas().clear();
 		List<PecaRoupaRequest> pecas = req.pecas() != null ? req.pecas() : List.of();
 		for (PecaRoupaRequest peca : pecas) {
@@ -73,7 +63,6 @@ public class DoacaoRoupaController extends CrudController<DoacaoRoupa, Long, Rou
 		return RoupaResponse.from(roupa);
 	}
 
-	/** Filtros: {@code ?familia=} (id), {@code ?q=} (nome da família) e intervalo de datas. */
 	@Override
 	protected Specification<DoacaoRoupa> filtro(Map<String, String> params) {
 		List<Specification<DoacaoRoupa>> specs = new ArrayList<>();

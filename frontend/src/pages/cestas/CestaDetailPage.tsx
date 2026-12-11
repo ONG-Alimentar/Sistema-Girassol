@@ -11,7 +11,6 @@ import { useAuth } from '../../auth/useAuth'
 import { useConfirm } from '../../hooks/useConfirm'
 import { useToast } from '../../hooks/useToast'
 
-/** dd/mm/aaaa a partir de uma data ISO (yyyy-mm-dd, com ou sem hora). */
 function formatDate(value: unknown): string {
   if (typeof value !== 'string' || !value) return '—'
   const parts = value.slice(0, 10).split('-')
@@ -31,10 +30,6 @@ function renderItens(itens: ItemCesta[]): ReactNode {
   )
 }
 
-/**
- * Detalhe de uma doação de cesta (#6): dados read-only no padrão da tela de
- * detalhes da família (#117) e ações Editar/Excluir com RBAC e o feedback da #27.
- */
 export function CestaDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()

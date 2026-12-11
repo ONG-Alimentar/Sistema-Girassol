@@ -109,8 +109,6 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
-                    {/* Administração RBAC (#3): criação e edição de Usuário e Cargo.
-                    A listagem e o detalhe vêm do registro de MÓDULOS / ADMIN_DETAIL_ROUTES abaixo. */}
                     <Route
                         path="admin/usuarios/novo"
                         element={
@@ -143,8 +141,6 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
-                    {/* Doações de cesta (#6): criação, edição e detalhe. A listagem
-                    /cestas vem do registro de MÓDULOS abaixo (component). */}
                     <Route
                         path="cestas/novo"
                         element={
@@ -169,9 +165,6 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
-                    {/* Doações de roupa (#7): criação e detalhe. Sem edição — não há
-                    ROUPA:UPDATE no RBAC atual. A listagem /roupas vem do registro
-                    de MÓDULOS abaixo (component). */}
                     <Route
                         path="roupas/novo"
                         element={
@@ -188,8 +181,6 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
-                    {/* Documentação: criação, edição e detalhe. A listagem
-                    /documentacao vem do registro de MÓDULOS abaixo (component). */}
                     <Route
                         path="documentacao/novo"
                         element={
@@ -235,8 +226,6 @@ export function AppRoutes() {
                             <VisitaDetailPage />
                         </PermissionGuard>
                     } />
-                    {/* Atendimentos jurídicos: criação, edição e detalhe.
-                    A listagem /juridico vem do registro de MÓDULOS abaixo. */}
                     <Route
                         path="juridico/novo"
                         element={
@@ -261,8 +250,6 @@ export function AppRoutes() {
                             </PermissionGuard>
                         }
                     />
-                    {/* Atendimentos psicológicos: criação, edição e detalhe.
-                    A listagem /psicologico vem do registro de MÓDULOS abaixo. */}
                     <Route
                         path="psicologico/novo"
                         element={

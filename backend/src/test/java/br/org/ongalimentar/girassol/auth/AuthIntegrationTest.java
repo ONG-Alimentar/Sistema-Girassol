@@ -25,11 +25,6 @@ import br.org.ongalimentar.girassol.rbac.PermissaoRepository;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Valida o contrato de autenticação consumido pelo front: login (ok/falha) e o
- * {@code /me} (200 com sessão, 401 sem). Usa Postgres real (Testcontainers) e
- * semeia seu próprio usuário (o DataSeeder não roda no profile de teste).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -48,7 +43,6 @@ class AuthIntegrationTest {
 
 	@BeforeEach
 	void setup() {
-		// Ordem respeita as FKs das tabelas de junção (usuario → cargo → permissao).
 		usuarioRepository.deleteAll();
 		cargoRepository.deleteAll();
 		permissaoRepository.deleteAll();

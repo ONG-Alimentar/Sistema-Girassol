@@ -15,7 +15,6 @@ export interface CargoListItem {
   totalUsuarios: number
 }
 
-/** DTO de entrada (create/update) — espelha o `CargoRequest` do backend. */
 export interface CargoRequest {
   nome: string
   permissaoIds: number[]
@@ -38,7 +37,6 @@ export function deleteCargo(id: string | number): Promise<unknown> {
   return apiFetch(`/api/cargos/${id}`, { method: 'DELETE' })
 }
 
-/** Lista completa de cargos (catálogo pequeno), usada para popular checkboxes. */
 export async function getAllCargos(): Promise<CargoListItem[]> {
   const page = await apiFetch<PaginatedList<CargoListItem>>('/api/cargos?size=200&sort=nome,asc')
   return page.content

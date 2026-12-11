@@ -12,10 +12,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-/**
- * Bytes do arquivo de um {@link DocumentoApresentadoPsicologico}, espelhando
- * {@link DocumentoApresentadoConteudo} — ver aquela classe para a justificativa da tabela separada.
- */
 @Entity
 @Table(name = "atendimentos_psicologicos_documentos_conteudo")
 public class DocumentoApresentadoPsicologicoConteudo {

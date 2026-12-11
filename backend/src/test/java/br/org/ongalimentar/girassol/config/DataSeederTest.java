@@ -16,11 +16,6 @@ import br.org.ongalimentar.girassol.rbac.Permissao;
 import br.org.ongalimentar.girassol.rbac.PermissaoRepository;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Smoke test do seed RBAC: com o profile {@code dev} ativo, o {@link DataSeeder}
- * roda no startup e popula o catálogo de permissões, os cargos e o admin de dev
- * sem erro. (No profile padrão dos demais testes o seeder não roda.)
- */
 @Transactional
 @SpringBootTest
 @ActiveProfiles("dev")
@@ -51,7 +46,6 @@ class DataSeederTest {
 		assertTrue(cargoRepository.findByNome("ASSISTENTE_SOCIAL").orElseThrow().getPermissoes().stream()
 				.anyMatch(p -> "DOCUMENTACAO:UPDATE".equals(p.getCodigo())));
 
-		// Admin de dev criado (app.seed.admin=true no profile dev).
 		assertTrue(usuarioRepository.existsByEmail("admin@ong.org"));
 	}
 

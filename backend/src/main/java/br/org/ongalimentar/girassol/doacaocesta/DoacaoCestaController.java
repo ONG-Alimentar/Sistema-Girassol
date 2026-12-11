@@ -18,13 +18,6 @@ import br.org.ongalimentar.girassol.doacaocesta.dto.ItemCestaRequest;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 
-/**
- * CRUD REST de {@link DoacaoCesta} sobre a base genérica ({@link CrudController}).
- * O específico aqui é o mapeamento DTO↔entidade (resolvendo a família e
- * reconstruindo os itens) e os filtros de listagem ({@code ?familia=},
- * {@code ?q=} por nome da família e {@code ?startDate=}/{@code ?endDate=}).
- * Autorização RBAC fica no {@link DoacaoCestaService}.
- */
 @RestController
 @RequestMapping("/api/cestas")
 public class DoacaoCestaController extends CrudController<DoacaoCesta, Long, CestaRequest, CestaResponse> {
@@ -54,8 +47,6 @@ public class DoacaoCestaController extends CrudController<DoacaoCesta, Long, Ces
 		cesta.setData(req.data());
 		cesta.setFamilia(familia(req.familiaId()));
 
-		// Reconstrói os itens: limpa os atuais (orphanRemoval cuida da exclusão)
-		// e re-adiciona a partir do request.
 		cesta.getItens().clear();
 		for (ItemCestaRequest item : req.itens()) {
 			cesta.addItem(new ItemCesta(item.descricao(), item.quantidade()));
@@ -67,7 +58,6 @@ public class DoacaoCestaController extends CrudController<DoacaoCesta, Long, Ces
 		return CestaResponse.from(cesta);
 	}
 
-	/** Filtros: {@code ?familia=} (id), {@code ?q=} (nome da família) e intervalo de datas. */
 	@Override
 	protected Specification<DoacaoCesta> filtro(Map<String, String> params) {
 		List<Specification<DoacaoCesta>> specs = new ArrayList<>();

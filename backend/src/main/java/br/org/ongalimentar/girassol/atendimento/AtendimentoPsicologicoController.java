@@ -34,13 +34,6 @@ import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * CRUD REST de {@link AtendimentoPsicologico} sobre a base genérica ({@link CrudController}).
- * O específico aqui é o mapeamento DTO↔entidade (resolvendo família, profissional e dependente
- * opcional) e os filtros de listagem ({@code ?familia=}, {@code ?profissional=},
- * {@code ?modalidade=}, {@code ?q=} por nome da família e {@code ?startDate=}/{@code ?endDate=}).
- * Autorização RBAC fica no {@link AtendimentoPsicologicoService}.
- */
 @RestController
 @RequestMapping("/api/atendimentos-psicologicos")
 public class AtendimentoPsicologicoController
@@ -163,7 +156,6 @@ public class AtendimentoPsicologicoController
         });
     }
 
-    /** Filtros: {@code ?familia=}, {@code ?profissional=}, {@code ?modalidade=}, {@code ?q=} e intervalo de datas. */
     @Override
     protected Specification<AtendimentoPsicologico> filtro(Map<String, String> params) {
         List<Specification<AtendimentoPsicologico>> specs = new ArrayList<>();

@@ -119,9 +119,6 @@ class FamiliaPersistenceTests {
 
 	@Test
 	void allowsMultipleFamiliesWithoutCpfButRejectsDuplicateCpf() {
-		// Famílias em situação de extrema pobreza podem não ter CPF. A constraint
-		// UNIQUE do Postgres trata NULL como distinto, então vários cpf == null
-		// convivem; apenas um cpf NÃO-nulo repetido é barrado.
 		Familia semCpfA = new Familia();
 		semCpfA.setNome("Família sem CPF A");
 		Familia semCpfB = new Familia();
@@ -140,8 +137,6 @@ class FamiliaPersistenceTests {
 		entityManager.persist(comCpf);
 		entityManager.flush();
 
-		// Com GenerationType.IDENTITY o INSERT sai já no persist(); o flush cobre
-		// o caso de estratégias com escrita adiada. Qualquer um deve violar a UNIQUE.
 		Familia cpfDuplicado = new Familia();
 		cpfDuplicado.setNome("Família com CPF duplicado");
 		cpfDuplicado.setCpf("11122233344");

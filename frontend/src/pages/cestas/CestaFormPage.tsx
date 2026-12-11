@@ -20,13 +20,6 @@ interface FamiliaOption {
   nome: string
 }
 
-/**
- * Formulário de cadastro/edição de doação de cesta (#6). Compõe os campos da #25
- * (seletor de família, data e itens repetíveis com descrição + quantidade) e usa
- * o cliente HTTP (#28) + o feedback da #27. Abre em modo criação por padrão; com
- * `:id` na rota, carrega a doação para edição. Aceita `?familia=:id` para
- * pré-selecionar a família ao criar a partir do detalhe-hub.
- */
 export function CestaFormPage() {
   const { id } = useParams()
   const isEdit = Boolean(id)

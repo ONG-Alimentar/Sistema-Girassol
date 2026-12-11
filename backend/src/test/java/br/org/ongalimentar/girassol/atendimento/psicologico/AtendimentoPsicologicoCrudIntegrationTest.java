@@ -32,10 +32,6 @@ import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 import br.org.ongalimentar.girassol.rbac.Usuario;
 import br.org.ongalimentar.girassol.rbac.UsuarioRepository;
 
-/**
- * Valida o CRUD de {@code /api/atendimentos-psicologicos}: ciclo completo,
- * filtros de listagem, validação (400), não-encontrado (404) e barreira RBAC (403).
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = {

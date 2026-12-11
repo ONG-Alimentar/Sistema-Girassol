@@ -1,13 +1,11 @@
 import { apiFetch } from './client'
 
-/** Item de uma doação de cesta (descrição + quantidade). */
 export interface ItemCesta {
   id?: number
   descricao: string
   quantidade: number
 }
 
-/** Doação de cesta como retornada pelo backend (`CestaResponse`). */
 export interface Cesta {
   id: number
   data: string | null
@@ -16,7 +14,6 @@ export interface Cesta {
   itens: ItemCesta[]
 }
 
-/** Campos de `Cesta` usados na listagem. */
 export interface CestaListItem {
   id: number
   data: string | null
@@ -24,7 +21,6 @@ export interface CestaListItem {
   itens: ItemCesta[]
 }
 
-/** DTO de entrada (create/update) — espelha o `CestaRequest` do backend. */
 export interface CestaRequest {
   familiaId: number
   data: string | null

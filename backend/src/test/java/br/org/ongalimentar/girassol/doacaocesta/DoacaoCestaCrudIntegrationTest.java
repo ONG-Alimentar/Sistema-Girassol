@@ -24,12 +24,6 @@ import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 
-/**
- * Valida o CRUD de {@code /api/cestas}: ciclo completo com itens aninhados,
- * resolução da família no response, filtro por família, formato paginado,
- * validação (400), não-encontrado (404) e a barreira RBAC (403). Usa Postgres
- * real (Testcontainers) e MockMvc autenticado via {@code @WithMockUser}.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = { "CESTA:READ", "CESTA:CREATE", "CESTA:UPDATE", "CESTA:DELETE" })
@@ -88,7 +82,6 @@ class DoacaoCestaCrudIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.itens.length()").value(2));
 
-		// Atualiza substituindo os itens por um só.
 		mvc.perform(put("/api/cestas/" + id).contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"familiaId":%d,"data":"2026-03-11","itens":[{"descricao":"Óleo","quantidade":1}]}

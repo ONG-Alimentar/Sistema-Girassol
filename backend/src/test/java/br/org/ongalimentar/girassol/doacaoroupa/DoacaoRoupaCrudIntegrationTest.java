@@ -24,12 +24,6 @@ import br.org.ongalimentar.girassol.TestcontainersConfiguration;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.FamiliaRepository;
 
-/**
- * Valida o CRUD de {@code /api/roupas}: ciclo completo com peças aninhadas
- * opcionais, resolução da família no response, filtro por família, formato
- * paginado, validação (400), não-encontrado (404) e a barreira RBAC (403).
- * Usa Postgres real (Testcontainers) e MockMvc autenticado via {@code @WithMockUser}.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @WithMockUser(authorities = { "ROUPA:READ", "ROUPA:CREATE", "ROUPA:UPDATE", "ROUPA:DELETE" })
@@ -103,7 +97,6 @@ class DoacaoRoupaCrudIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.pecas.length()").value(2));
 
-		// Atualiza substituindo as peças por uma só e mudando a quantidade.
 		mvc.perform(put("/api/roupas/" + id).contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"familiaId":%d,"data":"2026-03-11","quantidade":1,"pecas":[{"descricao":"Casaco","tamanho":"G","genero":"OUTRO"}]}

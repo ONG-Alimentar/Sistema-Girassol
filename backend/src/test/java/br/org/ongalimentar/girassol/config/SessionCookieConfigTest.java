@@ -27,8 +27,6 @@ class SessionCookieConfigTest {
 
 	@Test
 	void prodUsaCookieCrossSite() {
-		// application.properties (base) é o que vale em prod: cross-site exige
-		// SameSite=None + Secure, senão o browser descarta o cookie de sessão.
 		Properties prod = load("application.properties");
 
 		assertThat(prod.getProperty(SAME_SITE))
@@ -44,7 +42,6 @@ class SessionCookieConfigTest {
 
 	@Test
 	void devMantemSameSiteLaxSemSecure() {
-		// Dev é same-site (localhost) e sem HTTPS: Secure impediria o cookie.
 		Properties dev = load("application-dev.properties");
 
 		assertThat(dev.getProperty(SAME_SITE))

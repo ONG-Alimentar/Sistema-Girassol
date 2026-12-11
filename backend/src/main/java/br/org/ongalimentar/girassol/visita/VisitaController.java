@@ -43,8 +43,6 @@ public class VisitaController extends CrudController<Visita, Long, VisitaRequest
 
 	@Override
 	protected void apply(VisitaRequest req, Visita entity) {
-		// Inalcançável em prática: VisitaService.atualizar tem @PreAuthorize("denyAll()"),
-		// que é a barreira de segurança real e barra a chamada antes deste método ser executado.
 		throw new IllegalStateException("Não é permitido editar visitas.");
 	}
 

@@ -8,13 +8,6 @@ import jakarta.persistence.MappedSuperclass;
 
 import java.time.LocalDateTime;
 
-/**
- * Campos compartilhados por {@link DocumentoApresentado} (Jurídico) e
- * {@link DocumentoApresentadoPsicologico} — o conteúdo binário do arquivo não
- * mora aqui, fica em tabelas-sombra separadas ({@code DocumentoApresentadoConteudo}
- * e equivalente), para não ser carregado para a memória sempre que um atendimento
- * é listado/consultado.
- */
 @MappedSuperclass
 public abstract class AbstractDocumentoApresentado {
 
@@ -23,15 +16,15 @@ public abstract class AbstractDocumentoApresentado {
 	private Long id;
 
 	@Column(nullable = false)
-	private String tipoDocumento; //RG, CERTIDÃO DE NASCIMENTO, ETC.
+	private String tipoDocumento;
 
 	@Column(nullable = false)
-	private String nomeDocumento; //NOME DO ARQUIVO EX: RG_Joao_Vitor.pdf
+	private String nomeDocumento;
 
 	@Column(nullable = false)
-	private String contentType; //Tipo do arquivo, JPG, PDF, etc.
+	private String contentType;
 
-	private Long tamanhoBytes; //Tamanho do arquivo em BYTES
+	private Long tamanhoBytes;
 
 	@Column(nullable = false)
 	private LocalDateTime dataUpload;

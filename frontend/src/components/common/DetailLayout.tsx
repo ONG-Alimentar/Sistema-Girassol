@@ -11,7 +11,6 @@ interface DetailHeaderCardProps {
   children?: ReactNode
 }
 
-/** Card com avatar + título, no padrão da tela de detalhes da família (#117). */
 export function DetailHeaderCard({ icon: Icon, heading, children }: DetailHeaderCardProps) {
   return (
     <Card variant="outlined">
@@ -36,7 +35,6 @@ interface DetailSectionCardProps {
   nested?: boolean
 }
 
-/** Card de seção (ex.: "Dados pessoais", "Dependentes") usado dentro ou ao lado do header. */
 export function DetailSectionCard({ title, children, nested = true }: DetailSectionCardProps) {
   return (
     <Card variant="outlined" sx={nested ? { mt: 3 } : undefined}>
@@ -57,11 +55,6 @@ interface DetailFieldRowProps {
   children: ReactNode
 }
 
-/**
- * Linha "Rótulo: valor" usada dentro de um DetailSectionCard. Renderiza como
- * `div` (não `p`) porque alguns valores são blocos (listas, Stacks), que não
- * podem ficar aninhados dentro de um parágrafo.
- */
 export function DetailFieldRow({ label, children }: DetailFieldRowProps) {
   return (
     <Typography component="div" sx={{ overflowWrap: 'anywhere' }}>
@@ -81,7 +74,6 @@ interface DetailActionsBarProps {
   extra?: ReactNode
 }
 
-/** Rodapé de ações (Editar/Excluir/Voltar) no padrão da tela de detalhes da família (#117). */
 export function DetailActionsBar({
   onEdit,
   onDelete,

@@ -22,7 +22,6 @@ const page = (content: unknown[]) => ({
   totalPages: content.length === 0 ? 0 : 1, first: true, last: true, sort: 'UNSORTED',
 })
 
-/** Data ISO de hoje, para exercitar o indicador "Recebeu hoje". */
 function hojeISO(): string {
   return new Date().toISOString().slice(0, 10)
 }
@@ -137,12 +136,10 @@ describe('RoupaFormPage — criação (#7)', () => {
     })
 
     expect(await screen.findByRole('heading', { name: 'Nova doação de roupa' })).toBeInTheDocument()
-    // Família pré-selecionada a partir do ?familia=7.
     await waitFor(() => expect(screen.getByText('Família Silva')).toBeInTheDocument())
 
     fireEvent.change(screen.getByRole('spinbutton', { name: /quantidade de peças/i }), { target: { value: '2' } })
 
-    // Envia a doação sem detalhar peças.
     fireEvent.click(await screen.findByRole('button', { name: 'Salvar doação' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/roupas/99'))
