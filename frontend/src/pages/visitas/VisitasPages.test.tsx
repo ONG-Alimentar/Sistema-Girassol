@@ -20,18 +20,16 @@ afterEach(() => {
 })
 
 describe('Registro de visitas (#10)', () => {
-  it('abre o menu e navega à listagem sem oferecer cadastro a quem só consulta', async () => {
+  it('vai direto à listagem sem oferecer cadastro a quem só consulta', async () => {
     await renderAuthedApp({ me: { permissions: ['VISITA:READ'] }, path: '/visitas',
       fetchHandler: () => jsonResponse(page([])) })
-    expect(await screen.findByRole('heading', { name: 'Registro de visitas' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Cadastrar nova visita' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Consultar visitas registradas' }))
     expect(await screen.findByRole('heading', { name: 'Visitas' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nova visita' })).not.toBeInTheDocument()
   })
 
   it('lista em cards, busca pelo nome e abre o detalhe', async () => {
     const handler = vi.fn((url: string) => url.endsWith('/api/visitas/5') ? jsonResponse(visita) : jsonResponse(page([visita])))
-    await renderAuthedApp({ me: { permissions: ['VISITA:READ'] }, path: '/visitas/listagem', fetchHandler: handler })
+    await renderAuthedApp({ me: { permissions: ['VISITA:READ'] }, path: '/visitas', fetchHandler: handler })
     expect(await screen.findByText('Maria Silva')).toBeInTheDocument()
     fireEvent.change(screen.getByPlaceholderText('Digite um nome...'), { target: { value: 'Maria' } })
     await waitFor(() => expect(handler.mock.calls.some(([url]) => url.includes('q=Maria'))).toBe(true))
@@ -70,7 +68,7 @@ describe('Registro de visitas (#10)', () => {
     const dialog = await screen.findByRole('dialog')
     expect(handler.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/visitas/listagem'))
+    await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/visitas'))
     expect(handler.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(true)
   })
 

@@ -31,7 +31,7 @@ export function VisitaDetailPage() {
     try {
       await deleteVisita(visita.id)
       showToast('Visita excluída.', 'success')
-      navigate('/visitas/listagem')
+      navigate('/visitas')
     } catch (cause) {
       showToast(cause instanceof ApiError ? cause.message : 'Não foi possível excluir a visita.', 'error')
     } finally {
@@ -72,7 +72,7 @@ export function VisitaDetailPage() {
 
             <DetailActionsBar
               onDelete={can('VISITA:DELETE') ? () => void handleExcluir(visita) : undefined}
-              onBack={() => navigate('/visitas/listagem')}
+              onBack={() => navigate('/visitas')}
             />
           </Stack>
         )}

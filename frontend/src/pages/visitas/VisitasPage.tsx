@@ -1,8 +1,10 @@
 import { Avatar, Box, Button, Stack, Typography } from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
 import PersonPinCircleIcon from '@mui/icons-material/PersonPinCircle'
 import SearchIcon from '@mui/icons-material/Search'
 import { useNavigate } from 'react-router-dom'
 import { formatVisitaDate, type Visita } from '../../api/visitas'
+import { useAuth } from '../../auth/useAuth'
 import { EmptyState } from '../../components/common/EmptyState'
 import { PaginatedList, type ListColumn, type ListFilter } from '../../components/common/PaginatedList'
 
@@ -17,11 +19,18 @@ const filters: ListFilter[] = [{
 
 export function VisitasPage() {
   const navigate = useNavigate()
+  const { can } = useAuth()
 
   return (
     <Stack spacing={3} sx={{ width: '100%', maxWidth: 900, mx: 'auto', minWidth: 0 }}>
-      <Button variant="outlined" onClick={() => navigate('/visitas')} sx={{ alignSelf: 'flex-start' }}>Voltar</Button>
-      <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>Visitas</Typography>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>Visitas</Typography>
+        {can('VISITA:CREATE') && (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate('/visitas/nova')}>
+            Nova visita
+          </Button>
+        )}
+      </Stack>
       <PaginatedList<Visita>
         endpoint="/api/visitas"
         columns={columns}
