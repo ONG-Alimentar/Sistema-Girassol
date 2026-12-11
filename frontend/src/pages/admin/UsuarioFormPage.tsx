@@ -2,16 +2,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Container, Stack, Typography } from '@mui/material';
 
 import { UsuarioForm } from '../../features/usuarios/UsuarioForm';
 import { getUsuario } from '../../api/usuarios';
+import { LoadingState } from '../../components/common/LoadingState';
+import { ErrorState } from '../../components/common/ErrorState';
 
 import {
   emptyUsuarioForm,
@@ -86,45 +82,40 @@ export function UsuarioFormPage() {
   }
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingState />;
   }
 
   if (error) {
-    return (
-      <Alert severity="error">{error}</Alert>
-    );
+    return <ErrorState message={error} onRetry={() => navigate(0)} />;
   }
 
   return (
-    <Box sx={{ maxWidth: 650, mx: 'auto', p: 3 }}>
-      <Typography variant="h4" sx={{ mb: 3 }}>
-        {mode === 'create'
-          ? 'Cadastrar usuário'
-          : 'Editar usuário'}
-      </Typography>
+    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
+      <Stack spacing={3}>
+        <Button
+          variant="outlined"
+          onClick={() => navigate(-1)}
+          sx={{ alignSelf: 'flex-start' }}
+        >
+          Cancelar
+        </Button>
 
-      <UsuarioForm
-        key={mode === 'create' ? 'create' : usuarioId}
-        mode={mode}
-        usuarioId={usuarioId}
-        initialValues={initialValues}
-        onSuccess={(usuario) => {
-          navigate(`/admin/usuarios/${usuario.id}`);
-        }}
-      />
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
+          {mode === 'create'
+            ? 'Cadastrar usuário'
+            : 'Editar usuário'}
+        </Typography>
 
-      <Button
-        variant="text"
-        color="inherit"
-        onClick={() => navigate(-1)}
-        sx={{ mt: 2 }}
-      >
-        Voltar
-      </Button>
-    </Box>
+        <UsuarioForm
+          key={mode === 'create' ? 'create' : usuarioId}
+          mode={mode}
+          usuarioId={usuarioId}
+          initialValues={initialValues}
+          onSuccess={(usuario) => {
+            navigate(`/admin/usuarios/${usuario.id}`);
+          }}
+        />
+      </Stack>
+    </Container>
   );
 }

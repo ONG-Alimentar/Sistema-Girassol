@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Container, FormControl, FormControlLabel, FormHelperText, FormLabel, Paper, Radio, RadioGroup, Stack, Typography } from '@mui/material'
+import { Button, Container, FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup, Stack, Typography } from '@mui/material'
 import dayjs from 'dayjs'
 import { useNavigate } from 'react-router-dom'
 import { createVisita, SITUACOES, TURNOS, type Visita, type VisitaRequest } from '../../api/visitas'
@@ -59,43 +59,43 @@ export function VisitaFormPage() {
   }))
 
   return (
-    <Container maxWidth="md" sx={{ py: 1 }}>
+    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
       <Stack spacing={3}>
-        <Paper sx={{ p: { xs: 2, sm: 3 } }}>
-          <Typography component="h1" variant="h4" sx={{ mb: 3 }}>Cadastrar visita</Typography>
-          <UnifiedForm<VisitaFormValues, Visita>
-            mode="create" initialValues={initialValues} validate={validate}
-            onCreate={(values) => createVisita(toRequest(values))}
-            onUpdate={() => Promise.reject(new Error('A edição de visitas não é permitida.'))}
-            onSuccess={(visita) => {
-              showToast('Visita registrada.', 'success')
-              navigate(can('VISITA:READ') ? `/visitas/${visita.id}` : '/')
-            }}
-            submitLabel="Salvar"
-            renderFields={({ values, setValues, errors, disabled }) => (
-              <>
-                <DateInput label="Data" value={values.data} onChange={(data) => setValues((v) => ({ ...v, data }))} error={errors.data} disabled={disabled} required />
-                <SelectInput label="Turno" value={values.turno} onChange={(turno) => setValues((v) => ({ ...v, turno }))} options={[{ value: '', label: 'Não informado' }, ...TURNOS]} error={errors.turno} disabled={disabled} />
-                <TextInput label="Nome do visitante" value={values.nome} onChange={(nome) => setValues((v) => ({ ...v, nome }))} error={errors.nome} disabled={disabled} maxLength={255} required />
-                <NumberInput label="Idade" value={values.idade} onChange={(idade) => setValues((v) => ({ ...v, idade }))} error={errors.idade} disabled={disabled} min={0} step={1} />
-                <TextInput label="Contato" value={values.contato} onChange={(contato) => setValues((v) => ({ ...v, contato }))} error={errors.contato} disabled={disabled} maxLength={255} />
-                <SelectInput label="Situação" value={values.situacao} onChange={(situacao) => setValues((v) => ({ ...v, situacao }))} options={[{ value: '', label: 'Não informada' }, ...SITUACOES]} error={errors.situacao} disabled={disabled} />
-                <TextArea label="Motivo da procura" value={values.motivoDaProcura} onChange={(motivoDaProcura) => setValues((v) => ({ ...v, motivoDaProcura }))} error={errors.motivoDaProcura} disabled={disabled} maxLength={1000} rows={2} />
-                <FormControl disabled={disabled} error={Boolean(errors.pedidoAtendido)}>
-                  <FormLabel id="pedido-atendido-label">O pedido foi atendido?</FormLabel>
-                  <RadioGroup row aria-labelledby="pedido-atendido-label" value={values.pedidoAtendido} onChange={(_, pedidoAtendido) => setValues((v) => ({ ...v, pedidoAtendido }))}>
-                    <FormControlLabel value="true" control={<Radio />} label="Sim" />
-                    <FormControlLabel value="false" control={<Radio />} label="Não" />
-                  </RadioGroup>
-                  <Button size="small" disabled={disabled || values.pedidoAtendido === ''} onClick={() => setValues((v) => ({ ...v, pedidoAtendido: '' }))} sx={{ alignSelf: 'flex-start' }}>Limpar resposta</Button>
-                  {errors.pedidoAtendido && <FormHelperText>{errors.pedidoAtendido}</FormHelperText>}
-                </FormControl>
-                <TextArea label="Observações" value={values.observacoes} onChange={(observacoes) => setValues((v) => ({ ...v, observacoes }))} error={errors.observacoes} disabled={disabled} maxLength={2000} />
-              </>
-            )}
-          />
-        </Paper>
-        <Button variant="outlined" onClick={() => navigate(can('VISITA:READ') ? '/visitas' : '/')} sx={{ alignSelf: 'flex-start' }}>Voltar</Button>
+        <Button variant="outlined" onClick={() => navigate(can('VISITA:READ') ? '/visitas' : '/')} sx={{ alignSelf: 'flex-start' }}>Cancelar</Button>
+
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>Cadastrar visita</Typography>
+
+        <UnifiedForm<VisitaFormValues, Visita>
+          mode="create" initialValues={initialValues} validate={validate}
+          onCreate={(values) => createVisita(toRequest(values))}
+          onUpdate={() => Promise.reject(new Error('A edição de visitas não é permitida.'))}
+          onSuccess={(visita) => {
+            showToast('Visita registrada.', 'success')
+            navigate(can('VISITA:READ') ? `/visitas/${visita.id}` : '/')
+          }}
+          submitLabel="Salvar"
+          renderFields={({ values, setValues, errors, disabled }) => (
+            <>
+              <DateInput label="Data" value={values.data} onChange={(data) => setValues((v) => ({ ...v, data }))} error={errors.data} disabled={disabled} required />
+              <SelectInput label="Turno" value={values.turno} onChange={(turno) => setValues((v) => ({ ...v, turno }))} options={[{ value: '', label: 'Não informado' }, ...TURNOS]} error={errors.turno} disabled={disabled} />
+              <TextInput label="Nome do visitante" value={values.nome} onChange={(nome) => setValues((v) => ({ ...v, nome }))} error={errors.nome} disabled={disabled} maxLength={255} required />
+              <NumberInput label="Idade" value={values.idade} onChange={(idade) => setValues((v) => ({ ...v, idade }))} error={errors.idade} disabled={disabled} min={0} step={1} />
+              <TextInput label="Contato" value={values.contato} onChange={(contato) => setValues((v) => ({ ...v, contato }))} error={errors.contato} disabled={disabled} maxLength={255} />
+              <SelectInput label="Situação" value={values.situacao} onChange={(situacao) => setValues((v) => ({ ...v, situacao }))} options={[{ value: '', label: 'Não informada' }, ...SITUACOES]} error={errors.situacao} disabled={disabled} />
+              <TextArea label="Motivo da procura" value={values.motivoDaProcura} onChange={(motivoDaProcura) => setValues((v) => ({ ...v, motivoDaProcura }))} error={errors.motivoDaProcura} disabled={disabled} maxLength={1000} rows={2} />
+              <FormControl disabled={disabled} error={Boolean(errors.pedidoAtendido)}>
+                <FormLabel id="pedido-atendido-label">O pedido foi atendido?</FormLabel>
+                <RadioGroup row aria-labelledby="pedido-atendido-label" value={values.pedidoAtendido} onChange={(_, pedidoAtendido) => setValues((v) => ({ ...v, pedidoAtendido }))}>
+                  <FormControlLabel value="true" control={<Radio />} label="Sim" />
+                  <FormControlLabel value="false" control={<Radio />} label="Não" />
+                </RadioGroup>
+                <Button size="small" disabled={disabled || values.pedidoAtendido === ''} onClick={() => setValues((v) => ({ ...v, pedidoAtendido: '' }))} sx={{ alignSelf: 'flex-start' }}>Limpar resposta</Button>
+                {errors.pedidoAtendido && <FormHelperText>{errors.pedidoAtendido}</FormHelperText>}
+              </FormControl>
+              <TextArea label="Observações" value={values.observacoes} onChange={(observacoes) => setValues((v) => ({ ...v, observacoes }))} error={errors.observacoes} disabled={disabled} maxLength={2000} />
+            </>
+          )}
+        />
       </Stack>
     </Container>
   )

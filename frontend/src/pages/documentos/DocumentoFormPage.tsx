@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Button, Container, Stack, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import {
@@ -147,7 +147,7 @@ export function DocumentoFormPage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 650, mx: 'auto', p: 3 }}>
+    <Container component="main" maxWidth="md" sx={{ py: 1 }}>
       <Stack spacing={3}>
         <Button
           variant="outlined"
@@ -166,6 +166,7 @@ export function DocumentoFormPage() {
         <Typography
           component="h1"
           variant="h4"
+          sx={{ fontWeight: 700 }}
         >
           {isEdit ? 'Editar documento' : 'Cadastrar documento'}
         </Typography>
@@ -190,6 +191,6 @@ export function DocumentoFormPage() {
           )}
         />
       </Stack>
-    </Box>
+    </Container>
   );
 }

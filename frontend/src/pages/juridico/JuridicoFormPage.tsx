@@ -187,7 +187,7 @@ export function JuridicoFormPage() {
                     Cancelar
                 </Button>
 
-                <Typography component="h1" variant="h4">
+                <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
                     {isEdit ? 'Editar atendimento jurídico' : 'Novo atendimento jurídico'}
                 </Typography>
 

@@ -79,7 +79,7 @@ const personalFieldsAfterContact: DetailField<Familia>[] = [
   { field: 'dataCadastro', label: 'Cadastrada em', render: formatDate },
 ]
 
-const FAMILY_SERVICE_PATHS = ['cestas', 'roupas', 'visitas', 'juridico', 'psicologico']
+const FAMILY_SERVICE_PATHS = ['cestas', 'roupas', 'juridico', 'psicologico']
 
 export function FamiliaDetailPage() {
   const { id } = useParams()
