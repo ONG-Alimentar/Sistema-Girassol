@@ -93,7 +93,8 @@ export function removeDocumentoPsicologico(
     })
 }
 
-export function getDocumentoPsicologicoArquivoUrl(atendimentoId: string | number, documentoId: number): string {
-    const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
-    return `${base}/api/atendimentos-psicologicos/${atendimentoId}/documentos/${documentoId}/arquivo`
+export function downloadDocumentoPsicologico(atendimentoId: string | number, documentoId: number): Promise<Blob> {
+    return apiFetch<Blob>(`/api/atendimentos-psicologicos/${atendimentoId}/documentos/${documentoId}/arquivo`, {
+        responseType: 'blob',
+    })
 }
