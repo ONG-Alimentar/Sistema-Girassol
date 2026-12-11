@@ -5,9 +5,14 @@ import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 
-public record UsuarioResponse(Long id, String email, String nome, List<String> permissions, List<String> cargos) {
+public record UsuarioResponse(
+		Long id, String email, String nome, List<String> permissions, List<String> cargos, String token) {
 
 	public static UsuarioResponse from(Authentication authentication) {
+		return comToken(authentication, null);
+	}
+
+	public static UsuarioResponse comToken(Authentication authentication, String token) {
 		AppUserDetails principal = (AppUserDetails) authentication.getPrincipal();
 
 		List<String> permissions = principal.getAuthorities().stream()
@@ -19,6 +24,7 @@ public record UsuarioResponse(Long id, String email, String nome, List<String> p
 				principal.getEmail(),
 				principal.getNome(),
 				permissions,
-				principal.getCargos());
+				principal.getCargos(),
+				token);
 	}
 }

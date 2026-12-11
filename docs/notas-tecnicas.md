@@ -36,6 +36,26 @@ todos os comentários restantes, inclusive os escritos por humanos).
 
 ### Autenticação e recuperação de senha (`auth`)
 
+- **Login por token (JWT), não por cookie de sessão**: front (GitHub Pages) e
+  back (Render) são domínios diferentes, então o cookie de sessão antigo
+  (`SameSite=None; Secure`) era um cookie de terceiro do ponto de vista do
+  navegador — bloqueado por padrão em boa parte dos navegadores mobile (Chrome
+  Android incluso, no rollout gradual de bloqueio de cookies de terceiros),
+  sem nenhum aviso visível pro usuário. Resultado: a sessão nunca era salva e
+  qualquer ação após o login dava 401 e voltava pra tela de login. Trocado por
+  `AuthController.login` devolvendo um JWT (`JwtService`, HS256, expira em
+  `app.jwt.expiracao-horas`, default 24h) no corpo da resposta; o front guarda
+  em `localStorage` (`api/client.ts`) e manda em `Authorization: Bearer ...`
+  em cada chamada (`JwtAuthenticationFilter`, sem sessão/cookie no servidor —
+  `SessionCreationPolicy.STATELESS`). Efeito colateral bom: como não há mais
+  cookie, o CSRF que `SameSite=None` reabria (CSRF desabilitado no
+  `SecurityConfig`) deixa de ser um problema — nada é enviado automaticamente
+  pelo navegador.
+- As autoridades/permissões vão embutidas como claims no próprio token
+  (snapshot do momento do login, igual o comportamento antigo baseado em
+  sessão) — não há consulta ao banco a cada requisição autenticada. Se um
+  cargo perder uma permissão, só afeta usuários já logados no próximo login
+  (token expira sozinho em 24h de qualquer forma).
 - **`ConsoleEmailService`**: evita depender de um provedor SMTP real fora de
   produção, logando o código no console. É a implementação ativa também nos
   testes (sem profile), que a substituem por um mock quando precisam capturar
@@ -43,10 +63,6 @@ todos os comentários restantes, inclusive os escritos por humanos).
 - **`RecuperacaoSenhaService.solicitar`**: a resposta é sempre genérica (ver
   controller) propositalmente — não dá para saber de fora se o email existe ou
   não, evitando enumeração de usuários.
-- **`SessionCookieConfigTest`**: em produção o cookie de sessão exige
-  `SameSite=None` + `Secure`, senão o browser descarta o cookie no login
-  cross-site (GitHub Pages ↔ Render). Em dev, que é same-site/HTTP,
-  `Secure=true` impediria o cookie de ser aceito — por isso `Lax`/sem `Secure`.
 - **`MethodSecurityTest`**: cobre autorização por método (defesa em
   profundidade), com foco no isolamento jurídico/psicológico por exigência de
   LGPD — quem tem a autoridade acessa; a assistente social, que não a possui, é

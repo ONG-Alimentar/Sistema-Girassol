@@ -107,6 +107,7 @@ Plano free (300 emails/dia, permanente). Usado só pelo profile `prod`
    - `SPRING_DATASOURCE_PASSWORD` → (senha no `.env.local`)
    - `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `APP_EMAIL_REMETENTE` →
      valores do Brevo (passo 3 acima)
+   - `APP_JWT_SECRET` → gerar com `openssl rand -base64 32` e colar o resultado
 3. Settings → **Deploy Hook** → copiar a URL.
 
 ### 5. Segredos e variáveis no GitHub

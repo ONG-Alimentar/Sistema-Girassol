@@ -11,8 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -58,7 +58,7 @@ class AuthIntegrationTest {
 	}
 
 	@Test
-	void loginValidoCriaSessaoEMeRetornaUsuario() throws Exception {
+	void loginValidoDevolveTokenEMeRetornaUsuario() throws Exception {
 		MvcResult login = mvc.perform(post("/api/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("{\"email\":\"fulana@ong.org\",\"senha\":\"senha123\"}"))
@@ -67,19 +67,26 @@ class AuthIntegrationTest {
 				.andExpect(jsonPath("$.nome").value("Fulana"))
 				.andExpect(jsonPath("$.permissions[0]").value("FAMILIA:READ"))
 				.andExpect(jsonPath("$.cargos[0]").value("ASSISTENTE_SOCIAL"))
+				.andExpect(jsonPath("$.token").exists())
 				.andReturn();
 
-		MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
+		String token = com.jayway.jsonpath.JsonPath.read(login.getResponse().getContentAsString(), "$.token");
 
-		mvc.perform(get("/api/auth/me").session(session))
+		mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.email").value("fulana@ong.org"))
 				.andExpect(jsonPath("$.permissions[0]").value("FAMILIA:READ"));
 	}
 
 	@Test
-	void meSemSessaoRetorna401() throws Exception {
+	void meSemTokenRetorna401() throws Exception {
 		mvc.perform(get("/api/auth/me"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void meComTokenInvalidoRetorna401() throws Exception {
+		mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer token-invalido"))
 				.andExpect(status().isUnauthorized());
 	}
 

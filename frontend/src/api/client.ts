@@ -1,10 +1,23 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+const TOKEN_STORAGE_KEY = 'girassol.token'
 
 type UnauthorizedHandler = () => void
 let onUnauthorized: UnauthorizedHandler | null = null
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
   onUnauthorized = handler
+}
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_STORAGE_KEY)
+}
+
+export function setToken(token: string): void {
+  localStorage.setItem(TOKEN_STORAGE_KEY, token)
+}
+
+export function clearToken(): void {
+  localStorage.removeItem(TOKEN_STORAGE_KEY)
 }
 
 export class ApiError extends Error {
@@ -50,11 +63,13 @@ export async function apiFetch<T = unknown>(
       typeof body !== 'string' &&
       !(body instanceof FormData)
 
+  const token = getToken()
+
   const response = await fetch(`${API_URL}${path}`, {
-    credentials: 'include',
     headers: {
       Accept: responseType === 'blob' ? '*/*' : 'application/json',
       ...(isJsonBody ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
     ...(body !== undefined
@@ -69,6 +84,7 @@ export async function apiFetch<T = unknown>(
         !path.startsWith('/api/auth/login') &&
         !path.startsWith('/api/auth/me')
     ) {
+      clearToken()
       onUnauthorized?.()
     }
 

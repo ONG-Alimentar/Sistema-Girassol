@@ -302,7 +302,6 @@ describe('Módulo de Documentação', () => {
         expect.objectContaining({
           method: 'POST',
           body: expect.any(FormData),
-          credentials: 'include',
         })
       );
     });
@@ -492,7 +491,7 @@ describe('Módulo de Documentação', () => {
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/documentos/1/download'),
       expect.objectContaining({
-        credentials: 'include',
+        headers: expect.objectContaining({ Accept: '*/*' }),
       })
     );
   });

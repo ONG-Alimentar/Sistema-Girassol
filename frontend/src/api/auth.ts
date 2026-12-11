@@ -1,5 +1,5 @@
 import type { Permission } from '../auth/permissions.ts'
-import { ApiError, apiFetch } from './client.ts'
+import { ApiError, apiFetch, clearToken, setToken } from './client.ts'
 
 export interface Credenciais {
   email: string
@@ -14,12 +14,25 @@ export interface Usuario {
   cargos?: string[]
 }
 
-export function login(credenciais: Credenciais): Promise<Usuario> {
-  return apiFetch<Usuario>('/api/auth/login', { method: 'POST', body: credenciais })
+interface LoginResponse extends Usuario {
+  token: string
 }
 
-export function logout(): Promise<unknown> {
-  return apiFetch('/api/auth/logout', { method: 'POST' })
+export async function login(credenciais: Credenciais): Promise<Usuario> {
+  const { token, ...usuario } = await apiFetch<LoginResponse>('/api/auth/login', {
+    method: 'POST',
+    body: credenciais,
+  })
+  setToken(token)
+  return usuario
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await apiFetch('/api/auth/logout', { method: 'POST' })
+  } finally {
+    clearToken()
+  }
 }
 
 export async function me(): Promise<Usuario | null> {

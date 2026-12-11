@@ -8,6 +8,25 @@ após dar `git pull` — não dá para só ignorar.
 
 ## [Não lançado]
 
+### ⚠️ Ação necessária — login por token (JWT), fim do cookie de sessão
+
+A autenticação deixou de usar cookie de sessão e passou a usar um token JWT
+devolvido pelo login (header `Authorization: Bearer ...` em cada chamada).
+Motivo: front (GitHub Pages) e back (Render) são domínios diferentes, e
+navegadores mobile (Chrome Android incluso) vêm bloqueando por padrão cookies
+de terceiro — o que derrubava a sessão silenciosamente a cada ação.
+
+**O que fazer depois do `git pull`:**
+
+1. **No Render** (produção): adicionar a env var `APP_JWT_SECRET` (painel →
+   Environment), gerada com `openssl rand -base64 32`. Sem ela o backend usa
+   o valor padrão de dev/teste — funciona, mas não é seguro para produção.
+   Ver `render.yaml`/`docs/deploy/README.md`.
+2. **Dev local**: nada a fazer — o profile padrão já tem um secret de
+   desenvolvimento embutido em `application.properties`.
+3. Se você tinha alguma sessão/cookie antigo salvo testando local ou em prod,
+   um login novo resolve (o token é emitido no próprio login).
+
 ### ⚠️ Ação necessária — atualização do Node (frontend)
 
 A versão de Node do frontend passou a ser **fixada no Node 26** (antes o CI usava

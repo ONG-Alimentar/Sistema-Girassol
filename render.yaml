@@ -32,6 +32,11 @@ services:
         sync: false
       - key: APP_EMAIL_REMETENTE
         sync: false
+      # Assina os tokens JWT de autenticação — gerar com `openssl rand -base64 32`
+      # e preencher no painel do Render (Environment). Nunca usar o default de
+      # dev/teste do application.properties em produção.
+      - key: APP_JWT_SECRET
+        sync: false
       # Limita o heap da JVM ao plano free (512MB).
       - key: JAVA_TOOL_OPTIONS
         value: -XX:MaxRAMPercentage=75

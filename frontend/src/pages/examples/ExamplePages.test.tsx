@@ -75,7 +75,7 @@ describe('Demonstração autenticada da listagem', () => {
 
     expect(fetch).toHaveBeenCalledWith(
       `${apiBase}/api/examples/listagem/2`,
-      expect.objectContaining({ credentials: 'include' }),
+      expect.objectContaining({ headers: expect.objectContaining({ Accept: 'application/json' }) }),
     )
 
     fireEvent.click(screen.getByRole('link', {
