@@ -10,12 +10,30 @@ Usuária principal: assistente social da ONG. Voluntários podem ter acesso a fu
 
 ## Status
 
-🚧 Em fase de modelagem — ver [milestones do projeto](../../milestones) e [`docs/`](docs/).
+✅ **Sistema completo e em produção.** Todos os módulos de CRUD (famílias, atendimentos
+jurídico/psicológico, visitas, voluntários externos, documentação, doação de cestas e
+de roupas), RBAC com permissões granulares e recuperação de senha estão implementados.
+A milestone ["Demo final"](../../milestone/6) (entrega 11/12) foi concluída sem
+pendências. Há algumas [issues abertas](../../issues) de ajuste/bugfix pós-demo, não
+bloqueantes; ver também [`docs/notas-tecnicas.md`](docs/notas-tecnicas.md).
+
+Histórico de entregas: [Demo parcial](../../milestone/5) (18/11) e [Entrega dos
+módulos](../../milestone/7) (29/11), ambas concluídas.
+
+## Acesso (HML)
+
+Escaneie o QR Code para abrir o sistema no celular:
+
+<img src="docs/assets/qrcode-hml.svg" alt="QR Code de acesso ao ambiente de HML" width="180">
+
+<https://ong-alimentar.github.io/Sistema-Girassol/>
 
 ## Documentação
 
-- [`docs/`](docs/) — documentação de design (docs-as-code), organizada por entrega/milestone
+- [`docs/`](docs/) — documentação de design (docs-as-code), organizada por entrega/milestone: ver [índice completo](docs/README.md)
 - [`docs/casos-de-uso/`](docs/casos-de-uso/) — modelo de casos de uso (entrega 16/09)
+- [`docs/seguranca/`](docs/seguranca/): controle de acesso (RBAC)
+- [`docs/deploy/`](docs/deploy/): pipeline de deploy (GitHub Actions, Render, Neon)
 
 ## Stack
 
