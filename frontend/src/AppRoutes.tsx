@@ -26,7 +26,6 @@ import { JuridicoDetailPage } from './pages/juridico/JuridicoDetailPage'
 import { JuridicoFormPage } from './pages/juridico/JuridicoFormPage'
 import { PsicologicoDetailPage } from './pages/psicologico/PsicologicoDetailPage'
 import { PsicologicoFormPage } from './pages/psicologico/PsicologicoFormPage'
-import { VisitasPage } from './pages/visitas/VisitasPage'
 import { VisitaDetailPage } from './pages/visitas/VisitaDetailPage'
 import { VisitaFormPage } from './pages/visitas/VisitaFormPage'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
@@ -202,14 +201,6 @@ export function AppRoutes() {
                         element={
                             <PermissionGuard permission="DOCUMENTACAO:READ" redirect>
                                 <DocumentoDetailPage />
-                            </PermissionGuard>
-                        }
-                    />
-                    <Route
-                        path="visitas/listagem"
-                        element={
-                            <PermissionGuard permission="VISITA:READ" redirect>
-                                <VisitasPage />
                             </PermissionGuard>
                         }
                     />

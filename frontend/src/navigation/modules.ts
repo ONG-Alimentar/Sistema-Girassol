@@ -15,7 +15,7 @@ import type { Permission } from '../auth/permissions.ts'
 import { FamiliasPage } from '../pages/familias/FamiliasPage'
 import { CestasPage } from '../pages/cestas/CestasPage'
 import { RoupasPage } from '../pages/roupas/RoupasPage'
-import { VisitasMenuPage } from '../pages/visitas/VisitasMenuPage'
+import { VisitasPage } from '../pages/visitas/VisitasPage'
 import { UsuariosPage } from '../pages/admin/UsuariosPage'
 import { CargosPage } from '../pages/admin/CargosPage'
 import { PermissoesPage } from '../pages/admin/PermissoesPage'
@@ -36,7 +36,7 @@ export const MODULES: ModuleDef[] = [
   { path: 'familias', label: 'Famílias', permission: 'FAMILIA:READ', icon: Groups, component: FamiliasPage },
   { path: 'cestas', label: 'Cestas básicas', permission: 'CESTA:READ', icon: ShoppingBasket, component: CestasPage },
   { path: 'roupas', label: 'Doação de roupas', permission: 'ROUPA:READ', icon: Checkroom, component: RoupasPage },
-  { path: 'visitas', label: 'Registro de visitas', permission: 'VISITA:READ', icon: EventNote, component: VisitasMenuPage },
+  { path: 'visitas', label: 'Registro de visitas', permission: 'VISITA:READ', icon: EventNote, component: VisitasPage },
   { path: 'juridico', label: 'Jurídico', permission: 'JURIDICO:READ', icon: Gavel, component: JuridicoPage },
   { path: 'psicologico', label: 'Psicológico', permission: 'PSICOLOGICO:READ', icon: Psychology, component: PsicologicoPage },
   { path: 'documentacao', label: 'Documentação', permission: 'DOCUMENTACAO:READ', icon: Description, component: DocumentosListPage },
