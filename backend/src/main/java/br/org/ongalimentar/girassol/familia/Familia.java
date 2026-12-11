@@ -326,13 +326,10 @@ public class Familia {
 
 	public void addServico(Servico servico) {
 		servicos.add(servico);
-		servico.getFamilias().add(this);
 	}
 
 	public void removeServico(Servico servico) {
-		if (servicos.remove(servico)) {
-			servico.getFamilias().remove(this);
-		}
+		servicos.remove(servico);
 	}
 
 	public List<DoacaoRoupa> getDoacoesRoupas() {
