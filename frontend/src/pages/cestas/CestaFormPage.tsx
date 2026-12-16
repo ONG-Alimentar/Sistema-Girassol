@@ -67,9 +67,6 @@ export function CestaFormPage() {
   const [familiaErro, setFamiliaErro] = useState<string>()
 
   const [itensPadrao, setItensPadrao] = useState<Record<string, number | ''>>({})
-  const padrao: Record<string, number | ''> = {}
-  const personalizados: ItemForm[] = []
-
   useEffect(() => {
     let ativo = true
     async function carregar() {
