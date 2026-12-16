@@ -133,7 +133,7 @@ describe('CRUD de família ponta-a-ponta (#51)', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/familias/1/editar'))
     expect(await screen.findByRole('heading', { name: 'Editar família' })).toBeInTheDocument()
     expect(await screen.findByDisplayValue('Família Teste E2E')).toBeInTheDocument()
-    expect(screen.getByText('53999998888')).toBeInTheDocument()
+    expect(await screen.findByText('(53) 99999-8888')).toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Família Teste E2E Atualizada' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
