@@ -1,20 +1,33 @@
 package br.org.ongalimentar.girassol;
 
-import br.org.ongalimentar.girassol.familia.*;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-
 import java.time.LocalDate;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
+
+import br.org.ongalimentar.girassol.familia.Dependente;
+import br.org.ongalimentar.girassol.familia.Endereco;
+import br.org.ongalimentar.girassol.familia.Escolaridade;
+import br.org.ongalimentar.girassol.familia.EstadoCivil;
+import br.org.ongalimentar.girassol.familia.Familia;
+import br.org.ongalimentar.girassol.familia.Genero;
+import br.org.ongalimentar.girassol.familia.Indicacao;
+import br.org.ongalimentar.girassol.familia.Medicamento;
+import br.org.ongalimentar.girassol.familia.ProblemaSaude;
+import br.org.ongalimentar.girassol.familia.Renda;
+import br.org.ongalimentar.girassol.familia.Servico;
+import br.org.ongalimentar.girassol.familia.SituacaoSocioeconomica;
+import br.org.ongalimentar.girassol.familia.Substancia;
+import br.org.ongalimentar.girassol.familia.Telefone;
+import br.org.ongalimentar.girassol.familia.TipoMoradia;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -49,7 +62,7 @@ class FamiliaPersistenceTests {
 
 		SituacaoSocioeconomica situacao = new SituacaoSocioeconomica();
 		situacao.setProfissao("Costureira");
-		situacao.setEscolaridade("Ensino médio");
+		situacao.setEscolaridade(Escolaridade.ENS_MED_COMP);
 		situacao.setTipoMoradia(TipoMoradia.ALUGADA);
 		situacao.setRenda(Renda.ATE_1_SALARIO_MINIMO);
 		situacao.setBeneficio("Bolsa Família");

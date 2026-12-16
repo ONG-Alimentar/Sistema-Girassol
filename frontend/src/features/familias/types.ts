@@ -54,11 +54,29 @@ export interface SubstanciaFormValues {
   descricao: string;
 }
 
+export type Escolaridade =
+  | 'NAO_ALFABETIZADO'
+  | 'ENS_FUND_INC'
+  | 'ENS_FUN_COMP'
+  | 'ENS_MED_INC'
+  | 'ENS_MED_COMP'
+  | 'ENS_SUP_INC'
+  | 'ENS_SUP_COMP'
+  | 'POS_GRAD'
+  | 'NAO_INFORMADO';
+
+export type SituacaoEmprego =
+  | 'EMPREGADO'
+  | 'DESEMPREGADO_BUSCANDO_EMPREGO'
+  | 'DESEMPREGADO_NAO_BUSCANDO_EMPREGO';
+
   export interface SituacaoSocioeconomicaFormValues {
-  profissao: string;
-  escolaridade: string;
-  tipoMoradia: TipoMoradia | '';
-  renda: Renda | '';
-  beneficio: string;
-  acessoAlimentacao: 'sim' | 'nao' | '';
-}
+    profissao: string;
+    escolaridade: Escolaridade | '';
+    formacao: string;
+    situacaoEmprego: SituacaoEmprego | '';
+    tipoMoradia: TipoMoradia | '';
+    renda: Renda | '';
+    beneficio: string;
+    acessoAlimentacao: 'sim' | 'nao' | '';
+  }

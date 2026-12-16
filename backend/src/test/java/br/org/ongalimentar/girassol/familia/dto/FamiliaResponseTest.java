@@ -1,15 +1,15 @@
 package br.org.ongalimentar.girassol.familia.dto;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.time.LocalDate;
-
 import org.junit.jupiter.api.Test;
 
 import br.org.ongalimentar.girassol.familia.Dependente;
 import br.org.ongalimentar.girassol.familia.Endereco;
+import br.org.ongalimentar.girassol.familia.Escolaridade;
 import br.org.ongalimentar.girassol.familia.Familia;
 import br.org.ongalimentar.girassol.familia.Medicamento;
 import br.org.ongalimentar.girassol.familia.ProblemaSaude;
@@ -35,7 +35,7 @@ class FamiliaResponseTest {
 
 		SituacaoSocioeconomica situacao = new SituacaoSocioeconomica();
 		situacao.setProfissao("Costureira");
-		situacao.setEscolaridade("Ensino médio");
+		situacao.setEscolaridade(Escolaridade.ENS_MED_COMP);
 		situacao.setTipoMoradia(TipoMoradia.ALUGADA);
 		situacao.setRenda(Renda.ATE_1_SALARIO_MINIMO);
 		situacao.setBeneficio("Bolsa Família");

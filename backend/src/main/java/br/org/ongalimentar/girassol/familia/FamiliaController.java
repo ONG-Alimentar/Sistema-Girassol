@@ -9,7 +9,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -47,8 +49,14 @@ public class FamiliaController extends CrudController<Familia, Long, FamiliaRequ
 
 	@Override
 	@GetMapping
-	public PaginatedList<FamiliaResponse> listar(@RequestParam(required = false) Map<String, String> params, Pageable pageable) {
-		Page<Familia> page = service().list(filtro(params == null ? Map.of() : params), pageable);
+	public PaginatedList<FamiliaResponse> listar(
+		@RequestParam(required = false) Map<String, String> params,
+		@PageableDefault(sort = "nome", direction = Sort.Direction.ASC) Pageable pageable
+	) {
+		Page<Familia> page = service().list(
+			filtro(params == null ? Map.of() : params),
+			pageable
+		);
 		return PaginatedList.from(page, FamiliaResponse::paraListagem);
 	}
 
@@ -407,7 +415,7 @@ public class FamiliaController extends CrudController<Familia, Long, FamiliaRequ
 			}
 		}
 	}
-
+	
 	private void sincronizarSituacaoSocioeconomica(
 			Familia familia,
 			SituacaoSocioeconomicaRequest req
@@ -430,6 +438,8 @@ public class FamiliaController extends CrudController<Familia, Long, FamiliaRequ
 		situacao.setRenda(req.renda());
 		situacao.setBeneficio(req.beneficio());
 		situacao.setAcessoAlimentacao(req.acessoAlimentacao());
+		situacao.setSituacaoEmprego(req.situacaoEmprego());
+		situacao.setFormacao(req.formacao());
 	}
 
 	private void sincronizarServicos(

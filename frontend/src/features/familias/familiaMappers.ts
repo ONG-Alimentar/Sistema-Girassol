@@ -5,6 +5,8 @@ import type { FamiliaFormValues, SituacaoSocioeconomicaFormValues, } from './typ
 export const emptySituacaoSocioeconomica: SituacaoSocioeconomicaFormValues = {
   profissao: '',
   escolaridade: '',
+  formacao: '',
+  situacaoEmprego: '',
   tipoMoradia: '',
   renda: '',
   beneficio: '',
@@ -88,23 +90,22 @@ export function toFamiliaRequest(
         descricao: substancia.descricao.trim(),
     })),
     situacaoSocioeconomica: {
-        profissao: optional(values.situacaoSocioeconomica.profissao),
-        escolaridade: optional(values.situacaoSocioeconomica.escolaridade),
-        tipoMoradia:
-            values.situacaoSocioeconomica.tipoMoradia || null,
-        renda:
-            values.situacaoSocioeconomica.renda || null,
-        beneficio:
-            optional(values.situacaoSocioeconomica.beneficio),
-        acessoAlimentacao:
-            values.situacaoSocioeconomica.acessoAlimentacao === 'sim'
-            ? true
-            : values.situacaoSocioeconomica.acessoAlimentacao === 'nao'
-                ? false
-                : null,
+    profissao: optional(values.situacaoSocioeconomica.profissao),
+    escolaridade: values.situacaoSocioeconomica.escolaridade || null,
+    formacao: optional(values.situacaoSocioeconomica.formacao),
+    situacaoEmprego: values.situacaoSocioeconomica.situacaoEmprego || null,
+    tipoMoradia: values.situacaoSocioeconomica.tipoMoradia || null,
+    renda: values.situacaoSocioeconomica.renda || null,
+    beneficio: optional(values.situacaoSocioeconomica.beneficio),
+    acessoAlimentacao:
+        values.situacaoSocioeconomica.acessoAlimentacao === 'sim'
+        ? true
+        : values.situacaoSocioeconomica.acessoAlimentacao === 'nao'
+            ? false
+            : null,
     },
-    servicosIds: values.servicosIds.map(Number),
-  };
+        servicosIds: values.servicosIds.map(Number),
+    };
 }
 
 export function toFamiliaFormValues(
@@ -163,6 +164,12 @@ export function toFamiliaFormValues(
         escolaridade:
             familia.situacaoSocioeconomica?.escolaridade ?? '',
 
+        formacao:
+            familia.situacaoSocioeconomica?.formacao ?? '',
+
+        situacaoEmprego:
+            familia.situacaoSocioeconomica?.situacaoEmprego ?? '',
+
         tipoMoradia:
             familia.situacaoSocioeconomica?.tipoMoradia ?? '',
 
@@ -178,7 +185,7 @@ export function toFamiliaFormValues(
             : familia.situacaoSocioeconomica?.acessoAlimentacao === false
                 ? 'nao'
                 : '',
-    },
+        },
     servicosIds: (familia.servicosIds ?? []).map(String),
   };
 }
