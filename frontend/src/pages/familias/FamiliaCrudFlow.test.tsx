@@ -121,13 +121,13 @@ describe('CRUD de família ponta-a-ponta (#51)', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Adicionar' })[0])
     fireEvent.change(await screen.findByRole('textbox', { name: 'Número do telefone' }), { target: { value: '53999998888' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
-    expect(await screen.findByText('53999998888')).toBeInTheDocument()
+    expect(await screen.findByText('(53) 99999-8888')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/familias/1'))
     expect(await screen.findByRole('heading', { name: 'Família Teste E2E' })).toBeInTheDocument()
-    expect(screen.getByText(/53999998888/)).toBeInTheDocument()
+    expect(await screen.findByText('(53) 99999-8888')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/familias/1/editar'))
