@@ -26,6 +26,15 @@ function esteMesISO(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-05`
 }
 
+function hojeISO(): string {
+  const hoje = new Date()
+  const ano = hoje.getFullYear()
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoje.getDate()).padStart(2, '0')
+
+  return `${ano}-${mes}-${dia}`
+}
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
@@ -145,6 +154,6 @@ describe('CestaFormPage — criação (#6)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Salvar doação' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/cestas/99'))
-    expect(posted).toEqual({ familiaId: 7, data: null, itens: [{ descricao: 'Óleo', quantidade: 3 }] })
+    expect(posted).toEqual({ familiaId: 7, data: hojeISO(), itens: [{ descricao: 'Óleo', quantidade: 3 }] })
   })
 })

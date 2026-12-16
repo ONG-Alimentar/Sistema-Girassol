@@ -23,9 +23,13 @@ const page = (content: unknown[]) => ({
 })
 
 function hojeISO(): string {
-  return new Date().toISOString().slice(0, 10)
-}
+  const hoje = new Date()
+  const ano = hoje.getFullYear()
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoje.getDate()).padStart(2, '0')
 
+  return `${ano}-${mes}-${dia}`
+}
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
@@ -143,7 +147,7 @@ describe('RoupaFormPage — criação (#7)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Salvar doação' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/roupas/99'))
-    expect(posted).toEqual({ familiaId: 7, data: null, quantidade: 2, pecas: [] })
+    expect(posted).toEqual({ familiaId: 7, data: hojeISO(), quantidade: 2, pecas: [] })
   })
 
   it('adiciona uma peça via Repeater e envia no payload', async () => {
@@ -173,7 +177,7 @@ describe('RoupaFormPage — criação (#7)', () => {
 
     await waitFor(() => expect(window.location.pathname).toBe('/Sistema-Girassol/roupas/100'))
     expect(posted).toEqual({
-      familiaId: 7, data: null, quantidade: 1,
+      familiaId: 7, data: hojeISO(), quantidade: 1,
       pecas: [{ descricao: 'Casaco', tamanho: null, genero: null }],
     })
   })
