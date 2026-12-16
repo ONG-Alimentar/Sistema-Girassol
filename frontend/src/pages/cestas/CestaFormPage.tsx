@@ -216,11 +216,11 @@ export function CestaFormPage() {
 
           <Stack spacing={2}>
                     
-          <Typography variant="h6" fontWeight={600}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Itens recebidos na entrega
           </Typography>
 
-          <Stack direction="row" spacing={1} flexWrap="wrap">
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
             <Button
               size="small"
               onClick={() => {
@@ -306,7 +306,7 @@ export function CestaFormPage() {
         </Stack>
 
         <Stack spacing={1}>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Outros itens
           </Typography>
 
