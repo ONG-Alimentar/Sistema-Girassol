@@ -1,3 +1,4 @@
+
 import { Stack } from '@mui/material';
 
 import {
@@ -7,16 +8,20 @@ import {
 
 import type {
   SituacaoSocioeconomicaFormValues,
+  Escolaridade,
+  SituacaoEmprego,
 } from '../types';
 
 import type {
   TipoMoradia,
   Renda,
-} from '../../../api/familias'
+} from '../../../api/familias';
 
 import {
   tipoMoradiaOptions,
   rendaOptions,
+  escolaridadeOptions,
+  situacaoEmpregoOptions,
   acessoAlimentacaoOptions,
 } from '../situacaoSocioeconomicaOptions';
 
@@ -50,10 +55,36 @@ export function SituacaoSocioeconomicaSection({
         disabled={disabled}
       />
 
-      <TextInput
+      <SelectInput
         label="Escolaridade"
         value={value.escolaridade}
-        onChange={(v) => updateField('escolaridade', v)}
+        options={escolaridadeOptions}
+        onChange={(v) =>
+          onChange({
+            ...value,
+            escolaridade: v as Escolaridade | '',
+          })
+        }
+        disabled={disabled}
+      />
+
+      <TextInput
+        label="Formação"
+        value={value.formacao}
+        onChange={(v) => updateField('formacao', v)}
+        disabled={disabled}
+      />
+
+      <SelectInput
+        label="Empregado atualmente"
+        value={value.situacaoEmprego}
+        options={situacaoEmpregoOptions}
+        onChange={(v) =>
+          onChange({
+            ...value,
+            situacaoEmprego: v as SituacaoEmprego | '',
+          })
+        }
         disabled={disabled}
       />
 

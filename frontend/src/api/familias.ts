@@ -105,10 +105,28 @@ export interface SubstanciaResponse
   id: number;
 }
 
+export type Escolaridade =
+  | 'NAO_ALFABETIZADO'
+  | 'ENS_FUND_INC'
+  | 'ENS_FUN_COMP'
+  | 'ENS_MED_INC'
+  | 'ENS_MED_COMP'
+  | 'ENS_SUP_INC'
+  | 'ENS_SUP_COMP'
+  | 'POS_GRAD'
+  | 'NAO_INFORMADO';
+
+export type SituacaoEmprego =
+  | 'EMPREGADO'
+  | 'DESEMPREGADO_BUSCANDO_EMPREGO'
+  | 'DESEMPREGADO_NAO_BUSCANDO_EMPREGO';
+
 export interface SituacaoSocioeconomicaRequest {
   profissao: string | null;
-  escolaridade: string | null;
-  tipoMoradia: TipoMoradia | null;
+  escolaridade: Escolaridade | null;
+  situacaoEmprego: SituacaoEmprego | null;
+  formacao: string | null;
+  tipoMoradia: TipoMoradia | null;  
   renda: Renda | null;
   beneficio: string | null;
   acessoAlimentacao: boolean | null;
@@ -125,7 +143,9 @@ export type TipoMoradia =
   | 'ALUGADA'
   | 'CEDIDA'
   | 'OCUPACAO_IRREGULAR'
-  | 'SITUACAO_DE_RUA';
+  | 'SITUACAO_DE_RUA'
+  | 'CASA_DE_PASSAGEM'
+  | 'ALBERGUE';
 
 export type Renda =
   | 'SEM_RENDA'

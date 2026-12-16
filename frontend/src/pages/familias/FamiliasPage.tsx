@@ -21,7 +21,7 @@ const columns: ListColumn<FamiliaListItem>[] = [
 const filters: ListFilter[] = [{
   param: 'q',
   label: 'Buscar por nome',
-  placeholder: 'Digite um nome...',
+  placeholder: 'Digite um nome...', 
   type: 'text',
   startAdornment: <SearchIcon aria-hidden="true" />,
 }]

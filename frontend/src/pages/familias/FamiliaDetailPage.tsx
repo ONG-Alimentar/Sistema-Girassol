@@ -31,6 +31,8 @@ const INDICACAO_LABELS: Record<string, string> = {
 const TIPO_MORADIA_LABELS: Record<string, string> = {
   PROPRIA: 'Própria', ALUGADA: 'Alugada', CEDIDA: 'Cedida',
   OCUPACAO_IRREGULAR: 'Ocupação irregular', SITUACAO_DE_RUA: 'Situação de rua',
+  CASA_DE_PASSAGEM: 'Casa de passagem',
+  ALBERGUE: 'Albergue',
 }
 const RENDA_LABELS: Record<string, string> = {
   SEM_RENDA: 'Sem renda',
@@ -38,6 +40,24 @@ const RENDA_LABELS: Record<string, string> = {
   DE_1_A_2_SALARIOS_MINIMOS: 'De 1 a 2 salários mínimos',
   DE_2_A_3_SALARIOS_MINIMOS: 'De 2 a 3 salários mínimos',
   ACIMA_DE_3_SALARIOS_MINIMOS: 'Acima de 3 salários mínimos',
+}
+
+const ESCOLARIDADE_LABELS: Record<string, string> = {
+  NAO_ALFABETIZADO: 'Não alfabetizado',
+  ENS_FUND_INC: 'Ensino fundamental incompleto',
+  ENS_FUN_COMP: 'Ensino fundamental completo',
+  ENS_MED_INC: 'Ensino médio incompleto',
+  ENS_MED_COMP: 'Ensino médio completo',
+  ENS_SUP_INC: 'Ensino superior incompleto',
+  ENS_SUP_COMP: 'Ensino superior completo',
+  POS_GRAD: 'Pós-graduação',
+  NAO_INFORMADO: 'Não informado',
+}
+
+const SITUACAO_EMPREGO_LABELS: Record<string, string> = {
+  EMPREGADO: 'Sim',
+  DESEMPREGADO_BUSCANDO_EMPREGO: 'Não, mas está buscando emprego',
+  DESEMPREGADO_NAO_BUSCANDO_EMPREGO: 'Não e não está buscando emprego',
 }
 
 function formatDate(value: unknown): string {
@@ -211,18 +231,38 @@ export function FamiliaDetailPage() {
                 </DetailSectionCard>
               )}
 
+              
               {familia.situacaoSocioeconomica && (
                 <DetailSectionCard title="Situação socioeconômica" nested={false}>
                   <Stack spacing={1}>
-                    <DetailFieldRow label="Profissão">{familia.situacaoSocioeconomica.profissao ?? '—'}</DetailFieldRow>
-                    <DetailFieldRow label="Escolaridade">{familia.situacaoSocioeconomica.escolaridade ?? '—'}</DetailFieldRow>
+                    <DetailFieldRow label="Profissão">
+                      {familia.situacaoSocioeconomica.profissao ?? '—'}
+                    </DetailFieldRow>
+
+                    <DetailFieldRow label="Escolaridade">
+                      {label(ESCOLARIDADE_LABELS, familia.situacaoSocioeconomica.escolaridade)}
+                    </DetailFieldRow>
+
+                    <DetailFieldRow label="Formação">
+                      {familia.situacaoSocioeconomica.formacao ?? '—'}
+                    </DetailFieldRow>
+
+                    <DetailFieldRow label="Empregado atualmente">
+                      {label(SITUACAO_EMPREGO_LABELS, familia.situacaoSocioeconomica.situacaoEmprego)}
+                    </DetailFieldRow>
+
                     <DetailFieldRow label="Tipo de moradia">
                       {label(TIPO_MORADIA_LABELS, familia.situacaoSocioeconomica.tipoMoradia)}
                     </DetailFieldRow>
+
                     <DetailFieldRow label="Renda">
                       {label(RENDA_LABELS, familia.situacaoSocioeconomica.renda)}
                     </DetailFieldRow>
-                    <DetailFieldRow label="Benefício(s)">{familia.situacaoSocioeconomica.beneficio ?? '—'}</DetailFieldRow>
+
+                    <DetailFieldRow label="Benefício(s)">
+                      {familia.situacaoSocioeconomica.beneficio ?? '—'}
+                    </DetailFieldRow>
+
                     <DetailFieldRow label="Possui acesso à alimentação básica diariamente?">
                       {simNao(familia.situacaoSocioeconomica.acessoAlimentacao)}
                     </DetailFieldRow>
