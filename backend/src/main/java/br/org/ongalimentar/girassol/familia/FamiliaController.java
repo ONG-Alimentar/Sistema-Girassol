@@ -1,6 +1,11 @@
 package br.org.ongalimentar.girassol.familia;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,23 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 import br.org.ongalimentar.girassol.common.crud.CrudController;
 import br.org.ongalimentar.girassol.common.crud.CrudService;
 import br.org.ongalimentar.girassol.common.crud.PaginatedList;
+import br.org.ongalimentar.girassol.familia.dto.DependenteRequest;
+import br.org.ongalimentar.girassol.familia.dto.EnderecoRequest;
 import br.org.ongalimentar.girassol.familia.dto.FamiliaRequest;
 import br.org.ongalimentar.girassol.familia.dto.FamiliaResponse;
 import br.org.ongalimentar.girassol.familia.dto.MedicamentoRequest;
 import br.org.ongalimentar.girassol.familia.dto.ProblemaSaudeRequest;
 import br.org.ongalimentar.girassol.familia.dto.SituacaoSocioeconomicaRequest;
 import br.org.ongalimentar.girassol.familia.dto.SubstanciaRequest;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 import br.org.ongalimentar.girassol.familia.dto.TelefoneRequest;
-import br.org.ongalimentar.girassol.familia.dto.EnderecoRequest;
-import br.org.ongalimentar.girassol.familia.dto.DependenteRequest;
-import br.org.ongalimentar.girassol.familia.ServicoRepository;
 
 @RestController
 @RequestMapping("/api/familias")

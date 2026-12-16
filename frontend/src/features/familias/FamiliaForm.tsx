@@ -24,6 +24,15 @@ interface FamiliaFormProps {
   onSuccess?: (familia: FamiliaResponse) => void;
 }
 
+function formatarCPF(valor: string): string {
+  return valor
+    .replace(/\D/g, '')
+    .slice(0, 11)
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+}
+
 export function FamiliaForm({
   mode,
   familiaId,
@@ -165,13 +174,16 @@ export function FamiliaForm({
             <Typography variant="h6">
               Documentos e contato
             </Typography>
-
+            
             <TextInput
               label="CPF"
               value={values.cpf}
-              onChange={(value) =>
-                updateField('cpf', value)
-              }
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  cpf: formatarCPF(value),
+                }))
+              }}
               error={errors.cpf}
               disabled={disabled}
             />

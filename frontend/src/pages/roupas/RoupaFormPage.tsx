@@ -38,7 +38,14 @@ export function RoupaFormPage() {
 
   const [familias, setFamilias] = useState<FamiliaOption[]>([])
   const [familiaId, setFamiliaId] = useState('')
-  const [data, setData] = useState('')
+  const [data, setData] = useState(() => {
+    const hoje = new Date()
+    const ano = hoje.getFullYear()
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+    const dia = String(hoje.getDate()).padStart(2, '0')
+
+    return `${ano}-${mes}-${dia}`
+  })
   const [quantidade, setQuantidade] = useState<number | ''>('')
   const [pecas, setPecas] = useState<PecaForm[]>([])
   const [familiaErro, setFamiliaErro] = useState<string>()
